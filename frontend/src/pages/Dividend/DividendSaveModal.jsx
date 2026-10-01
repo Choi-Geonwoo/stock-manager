@@ -30,9 +30,20 @@ export default function DividendSaveModal({
 
     return (
         <CommonModal open={open} title="배당 등록" onClose={onClose}>
-            {/* ⭕ 은행/증권명 드롭다운 방어 코드 반영 */}
+            <div className="register-section register-modal-form">
+                <div className="register-modal-fields">
+            <CommonInput
+                label="배당일"
+                type="date"
+                value={form.dlngymd || ""}
+                onChange={(e) =>
+                    changeForm("dlngymd", e.target.value)
+                }
+            />
+
+                    {/* ⭕ 은행/증권명 드롭다운 방어 코드 반영 */}
             <CommonSelect
-                label="은행/증권명"
+                label="은행·증권명"
                 value={form.bncd || ""}
                 onChange={(e) => changeForm("bncd", e.target.value)}
                 options={banks.map((b) => {
@@ -44,8 +55,8 @@ export default function DividendSaveModal({
                         label: normalizedCode && name ? `${normalizedCode} - ${name}` : (name || normalizedCode || "선택")
                     };
                 })}
+                showPlaceholder={false}
             />
-            <br />
 
             {/* ⭕ 티커 드롭다운 방어 코드 반영 */}
             <CommonSelect
@@ -61,27 +72,8 @@ export default function DividendSaveModal({
                         label: normalizedTicker && name ? `${normalizedTicker} - ${name}` : (name || normalizedTicker || "선택")
                     };
                 })}
+                showPlaceholder={false}
             />
-            <br />
-
-            <CommonInput
-                label="배당일자"
-                type="date"
-                value={form.dlngymd || ""}
-                onChange={(e) =>
-                    changeForm("dlngymd", e.target.value)
-                }
-            />
-            <br />
-
-            <CommonInput
-                label="거래금액"
-                value={form.dlngamt || ""}
-                onChange={(e) =>
-                    changeForm("dlngamt", e.target.value)
-                }
-            />
-            <br />
 
             <CommonInput
                 label="배당금"
@@ -90,23 +82,19 @@ export default function DividendSaveModal({
                     changeForm("dvdnd", e.target.value)
                 }
             />
-            <br />
+
+            <CommonInput
+                label="거래금액"
+                value={form.dlngamt || ""}
+                onChange={(e) =>
+                    changeForm("dlngamt", e.target.value)
+                }
+            />
 
             <div
                 className="file-upload-wrapper"
-                style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    marginBottom: "16px"
-                }}
             >
-                <label
-                    className="form-label"
-                    style={{ flex: "0 0 80px" }}
-                >
-                    파일
-                </label>
+                <label className="form-label">파일</label>
 
                 <input
                     ref={fileInputRef}
@@ -132,22 +120,18 @@ export default function DividendSaveModal({
                     <span>PNG, JPG, GIF</span>
                 </div>
             </div>
+                </div>
 
-            {preview && (
-                <div className="image-preview-wrapper" style={{ marginBottom: '20px' }}>
+            <div className="image-preview-wrapper dividend-image-preview">
                     <img
-                        src={preview}
-                        alt="preview"
-                        style={{
-                            width: "100%",
-                            maxHeight: 300,
-                            objectFit: "contain",
-                            borderRadius: "8px",
-                            border: "1px solid #e0e0e0"
+                        src={preview || "/images.png"}
+                        alt="배당 이미지 미리보기"
+                        onError={(event) => {
+                            event.currentTarget.onerror = null;
+                            event.currentTarget.src = "/images.png";
                         }}
                     />
-                </div>
-            )}
+            </div>
 
             <div className="form-actions">
                 <button
@@ -156,6 +140,7 @@ export default function DividendSaveModal({
                 >
                     저장
                 </button>
+            </div>
             </div>
         </CommonModal>
     );

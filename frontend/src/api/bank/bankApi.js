@@ -25,6 +25,11 @@ export const bankService = {
       params: { field, keyword },
     }),
 
+  searchBanksByCodeAndName: (bncd, bnnm, useyn = "") =>
+    axiosInstance.get(`${PATH}/search`, {
+      params: { bncd, bnnm, useyn },
+    }),
+
 
     // =====================================================
     // 엑셀 업로드

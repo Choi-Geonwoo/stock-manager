@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   CrudButtons,
   CommonInput,
@@ -22,11 +23,14 @@ export default function TradeView({
 
   form,
   setForm,
+  editingId,
 
   handleSearch,
   handleSearchAll,
 
   save,
+  edit,
+  cancelEdit,
   remove,
   reset,
 
@@ -35,6 +39,17 @@ export default function TradeView({
   computedTrades,
   fetchAllTradesForDownload,
 }) {
+  const registerSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (!editingId || !registerSectionRef.current) {
+      return;
+    }
+
+    registerSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    registerSectionRef.current.querySelector("select, input")?.focus();
+  }, [editingId]);
+
   const tableHeaders = [
     {
       key: "row_index",
@@ -42,7 +57,7 @@ export default function TradeView({
     },
     {
       key: "dlngymd",
-      label: "거래일자",
+      label: "거래일",
       render: (val) =>
         val && val.length === 8
           ? val.replace(
@@ -53,7 +68,7 @@ export default function TradeView({
     },
     {
       key: "bnnm",
-      label: "은행/증권명",
+      label: "은행·증권명",
     },
     {
       key: "stcknm",
@@ -98,15 +113,15 @@ export default function TradeView({
 
   return (
     <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
-      <h2>주식 거래 내역 관리</h2>
+      <h2>거래 내역</h2>
 
       {/* 검색 영역 */}
       <div className="m3-card search-section" style={{ order: 2 }}>
-        <h3>거래내역 조건 검색</h3>
+        <h3>거래 내역 검색</h3>
 
         <div className="form-row">
           <CommonInput
-            label="시작일자"
+            label="시작일"
             type="date"
             value={searchForm.startDate}
             onChange={(e) =>
@@ -118,7 +133,7 @@ export default function TradeView({
           />
 
           <CommonInput
-            label="종료일자"
+            label="종료일"
             type="date"
             value={searchForm.endDate}
             onChange={(e) =>
@@ -130,7 +145,7 @@ export default function TradeView({
           />
 
           <CommonSelect
-            label="은행/증권"
+            label="은행·증권"
             value={searchForm.bncd}
             onChange={(e) =>
               setSearchForm({
@@ -145,30 +160,6 @@ export default function TradeView({
                 : `${b[1]} - ${b[2]}`,
             }))}
           />
-        </div>
-
-        <div
-          className="form-row"
-          style={{ marginTop: "12px" }}
-        >
-          <CommonSelect
-            label="주식티커"
-            value={searchForm.stcktea}
-            onChange={(e) =>
-              setSearchForm({
-                ...searchForm,
-                stcktea: e.target.value,
-              })
-            }
-            options={stocks.map((s) => ({
-              value:
-                s.stcktea || s[2],
-              label: s.stcknm
-                ? `${s.stcktea} - ${s.stcknm}`
-                : `${s[2]} - ${s[3]}`,
-            }))}
-          />
-
           <CommonSelect
             label="항목구분"
             value={searchForm.clsf}
@@ -218,6 +209,23 @@ export default function TradeView({
               },
             ]}
           />
+
+          <CommonInput
+            label="주식명"
+            placeholder="주식명"
+            value={searchForm.stcknm}
+            onChange={(e) =>
+              setSearchForm({
+                ...searchForm,
+                stcknm: e.target.value,
+              })
+            }
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSearch();
+              }
+            }}
+          />
         </div>
 
         <div
@@ -235,18 +243,18 @@ export default function TradeView({
             className="btn btn-gray"
             onClick={handleSearchAll}
           >
-            전체 초기화
+            초기화
           </button>
         </div>
       </div>
 
       {/* 등록 영역 */}
-      <div className="m3-card register-section" style={{ order: 1 }}>
-        <h3>거래내역 등록</h3>
+      <div ref={registerSectionRef} className="m3-card register-section" style={{ order: 1 }}>
+        <h3>{editingId ? "거래 내역 수정" : "거래 내역 등록"}</h3>
 
         <div className="form-row">
           <CommonInput
-            label="거래일자"
+            label="거래일"
             type="date"
             value={form.dlngymd}
             onChange={(e) =>
@@ -259,7 +267,7 @@ export default function TradeView({
           />
 
           <CommonSelect
-            label="은행증권"
+            label="은행·증권"
             value={form.bncd}
             onChange={(e) =>
               setForm({
@@ -275,6 +283,7 @@ export default function TradeView({
                 ? `${b.bncd} - ${b.bnnm}`
                 : `${b[1]} - ${b[2]}`,
             }))}
+            showPlaceholder={false}
           />
 
           <CommonSelect
@@ -294,34 +303,7 @@ export default function TradeView({
                 ? `${s.stcktea} - ${s.stcknm}`
                 : `${s[2]} - ${s[3]}`,
             }))}
-          />
-
-          <CommonInput
-            label="거래금액"
-            placeholder="거래금액"
-            value={form.dlngamt}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                dlngamt:
-                  e.target.value,
-              })
-            }
-          />
-        </div>
-
-        <div className="form-row">
-          <CommonInput
-            label="주식수"
-            placeholder="주식수"
-            value={form.stckcnt}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                stckcnt:
-                  e.target.value,
-              })
-            }
+            showPlaceholder={false}
           />
 
           <CommonSelect
@@ -352,8 +334,11 @@ export default function TradeView({
                 label: "연금저축",
               },
             ]}
+            showPlaceholder={false}
           />
+        </div>
 
+        <div className="form-row">
           <CommonSelect
             label="매수여부"
             value={form.byngyn}
@@ -374,25 +359,41 @@ export default function TradeView({
                 label: "매도",
               },
             ]}
+            showPlaceholder={false}
           />
 
-          <div className="horizontal-form-group display_hidden">
-            <span className="form-text-label">
-              1
-            </span>
-            <div className="input-block">
-              <input
-                className="input"
-                disabled
-              />
-            </div>
-          </div>
+          <CommonInput
+            label="거래금액"
+            placeholder="거래금액"
+            value={form.dlngamt}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                dlngamt:
+                  e.target.value,
+              })
+            }
+          />
+
+          <CommonInput
+            label="주식수"
+            placeholder="주식수"
+            value={form.stckcnt}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                stckcnt:
+                  e.target.value,
+              })
+            }
+          />
         </div>
 
         <div className="form-actions">
           <CrudButtons
             onSave={save}
-            onReset={reset}
+            onReset={editingId ? cancelEdit : reset}
+            saveLabel={editingId ? "수정" : "등록"}
             canSearch={false}
           />
         </div>
@@ -410,8 +411,8 @@ export default function TradeView({
             <CommonExcelDownloadButton
               rows={computedTrades}
               headers={excelHeaders}
-              fileName={`거래내역_${new Date().toISOString().slice(0, 10)}.xlsx`}
-              sheetName="거래내역"
+              fileName={`거래_내역_${new Date().toISOString().slice(0, 10)}.xlsx`}
+              sheetName="거래 내역"
               disabled={computedTrades.length === 0}
               fetchRows={fetchAllTradesForDownload}
             />
@@ -421,6 +422,7 @@ export default function TradeView({
           rowKey="trade_no"
           headers={tableHeaders}
           rows={computedTrades}
+          onEdit={edit}
           onDelete={remove}
         />
 

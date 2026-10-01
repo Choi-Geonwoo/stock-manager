@@ -1,16 +1,17 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 export default function MenuBar() {
 
     const menus = [
         { path: "/", name: "대시보드" },
-        { path: "/balance", name: "잔고관리" },
-        { path: "/bank", name: "은행/증권관리" },
-        { path: "/nation", name: "국가관리" },
-        { path: "/stock", name: "주식관리" },
-        { path: "/trade", name: "거래내역" },
-        { path: "/dividend", name: "배당내역" },
-        { path: "/calendar", name: "배당달력" }
+        { path: "/balance", name: "잔고 관리" },
+        { path: "/bank", name: "은행·증권 관리" },
+        { path: "/nation", name: "국가 관리" },
+        { path: "/stock", name: "주식 관리" },
+        { path: "/stock-price", name: "주가 조회" },
+        { path: "/trade", name: "거래 내역" },
+        { path: "/dividend", name: "배당 내역" },
+        { path: "/calendar", name: "배당 달력" }
     ];
 
     return (
@@ -20,13 +21,16 @@ export default function MenuBar() {
 
             {
                 menus.map(menu => (
-                    <Link
+                    <NavLink
                         key={menu.path}
                         to={menu.path}
-                        className="menu-item"
+                        end={menu.path === "/"}
+                        className={({ isActive }) =>
+                            `menu-item${isActive ? " active" : ""}`
+                        }
                     >
                         {menu.name}
-                    </Link>
+                    </NavLink>
                 ))
             }
 

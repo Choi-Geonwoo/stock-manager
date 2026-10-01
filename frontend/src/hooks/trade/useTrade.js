@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { tradeService } from "../../api/trade/tradeApi";
 import { bankService } from "../../api/bank/bankApi";
 import { stockService } from "../../api/stock/stockApi";
+import { getTodayDateString } from "../../utils/comUtils";
 
 export function useTrade() {
   const [trades, setTrades] = useState([]);
@@ -14,19 +15,19 @@ export function useTrade() {
 
   const initialSearchState = {
     startDate: "",
-    endDate: "",
+    endDate: getTodayDateString(),
     bncd: "",
-    stcktea: "",
+    stcknm: "",
     clsf: "",
     byngyn: "",
   };
 
   const initialFormState = {
-    dlngymd: "",
+    dlngymd: getTodayDateString(),
     bncd: "",
     stcktea: "",
     dlngamt: "",
-    clsf: "1",
+    clsf: "",
     byngyn: "Y",
     stckcnt: "",
     ntnnm: "",
@@ -37,6 +38,7 @@ export function useTrade() {
 
   const [form, setForm] =
     useState(initialFormState);
+  const [editingId, setEditingId] = useState(null);
 
   const loadTrades = async (
     currentPage = 1,
@@ -47,7 +49,7 @@ export function useTrade() {
         startDate: searchForm.startDate,
         endDate: searchForm.endDate,
         bncd: searchForm.bncd,
-        stcktea: searchForm.stcktea,
+        stcknm: searchForm.stcknm,
         clsf: searchForm.clsf,
         byngyn: searchForm.byngyn,
       };
@@ -171,7 +173,7 @@ export function useTrade() {
       setSearchForm(
         initialSearchState
       );
-      loadTrades(1);
+      loadTrades(1, initialSearchState);
     };
 
   const save = async () => {
@@ -181,10 +183,12 @@ export function useTrade() {
         return;
       }
 
-      const res =
-        await tradeService.createTrade(
-          form
-        );
+      const res = editingId
+        ? await tradeService.updateTrade({
+            ...form,
+            trade_no: editingId,
+          })
+        : await tradeService.createTrade(form);
 
       alert(
         res.data.message ||
@@ -194,14 +198,36 @@ export function useTrade() {
       setForm(
         initialFormState
       );
+      setEditingId(null);
 
-      loadTrades(1);
+      loadTrades(editingId ? page : 1);
     } catch (err) {
       console.error(err);
       alert(
         "저장 중 오류가 발생했습니다."
       );
     }
+  };
+
+  const edit = (trade) => {
+    setEditingId(trade.trade_no);
+    setForm({
+      dlngymd: trade.dlngymd?.length === 8
+        ? `${trade.dlngymd.slice(0, 4)}-${trade.dlngymd.slice(4, 6)}-${trade.dlngymd.slice(6, 8)}`
+        : trade.dlngymd || "",
+      bncd: trade.bncd || "",
+      stcktea: trade.stcktea || "",
+      dlngamt: String(trade.dlngamt ?? ""),
+      clsf: trade.clsf || "",
+      byngyn: trade.byngyn || "Y",
+      stckcnt: String(trade.stckcnt ?? ""),
+      ntnnm: trade.ntnnm || "",
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm(initialFormState);
   };
 
   const remove = async (id) => {
@@ -265,7 +291,7 @@ export function useTrade() {
         startDate: searchForm.startDate,
         endDate: searchForm.endDate,
         bncd: searchForm.bncd,
-        stcktea: searchForm.stcktea,
+        stcknm: searchForm.stcknm,
         clsf: searchForm.clsf,
         byngyn: searchForm.byngyn,
       };
@@ -294,7 +320,7 @@ export function useTrade() {
   // ===============================
   const validateForm = () => {
     if (!form.dlngymd) {
-      alert("거래일자를 입력해주세요.");
+      alert("거래일을 입력해주세요.");
       return false;
     }
 
@@ -342,11 +368,14 @@ export function useTrade() {
 
     form,
     setForm,
+    editingId,
 
     handleSearch,
     handleSearchAll,
 
     save,
+    edit,
+    cancelEdit,
     remove,
     reset,
 

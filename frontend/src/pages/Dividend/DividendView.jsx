@@ -1,4 +1,4 @@
-import { CommonSelect } from "../../components";
+import { CommonInput, CommonSelect } from "../../components";
 
 import DividendList from "./DividendList";
 import DividendChart from "./DividendChart";
@@ -50,10 +50,11 @@ export default function DividendView(props) {
 
   return (
     <div className="admin-page-layout">
-      <h2>배당 거래 관리</h2>
+    <h2>배당 내역</h2>
 
     
-            <div className="m3-card">
+                <div className="m3-card search-section">
+                    <h3>배당 검색</h3>
                     <div className="form-row">
                         <CommonSelect
                             label="년도"
@@ -73,9 +74,6 @@ export default function DividendView(props) {
                                 return { value: m, label: m + "월" };
                             })}
                         />
-                    </div>
-    
-                    <div className="form-row">
                         <CommonSelect
                             label="은행"
                             value={searchBank}
@@ -86,15 +84,12 @@ export default function DividendView(props) {
                                 return { value: code || "", label: name || code || "" };
                             })}
                         />
-                        <CommonSelect
-                            label="주식"
+                        <CommonInput
+                            label="주식명"
+                            placeholder="주식명"
                             value={searchStock}
                             onChange={(e) => setSearchStock(e.target.value)}
-                            options={stocks.map((s) => {
-                                const ticker = Array.isArray(s) ? s[2] : (s.stcktea || s.ticker);
-                                const name = Array.isArray(s) ? s[3] : (s.stcknm || s.stck_nm);
-                                return { value: ticker || "", label: name || ticker || "" };
-                            })}
+                            onKeyDown={(e) => e.key === "Enter" && search()}
                         />
                     </div>
     
@@ -112,7 +107,7 @@ export default function DividendView(props) {
                 </div>
     
                 <div style={{ marginBottom: 20 }}>
-                    <button className={tab === "list" ? "btn btn-primary" : "btn btn-gray"} onClick={() => setTab("list")}>거래내역</button>
+                    <button className={tab === "list" ? "btn btn-primary" : "btn btn-gray"} onClick={() => setTab("list")}>거래 내역</button>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <button className={tab === "chart" ? "btn btn-primary" : "btn btn-gray"} onClick={() => setTab("chart")}>그래프</button>
                 </div>

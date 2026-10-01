@@ -37,7 +37,7 @@ export default function CalendarView({
 
   return (
     <div className="admin-page-layout">
-      <h2>배당 캘린더</h2>
+      <h2>배당 달력</h2>
 
       <div className="calendar-nav">
         <button
@@ -200,7 +200,7 @@ export default function CalendarView({
                   </strong>
 
                   <div>
-                    거래일자 : {item.dlngymd}
+                    거래일 : {item.dlngymd}
                   </div>
 
                   <div>

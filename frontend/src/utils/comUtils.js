@@ -1,8 +1,11 @@
 export const formatCurrency = (value, nation) => {
     const amount = Number(value || 0);
+  const normalizedNation = String(nation || "").replace(/\s+/g, "").toUpperCase();
 
-    switch (nation) {
-        case "한국":
+  switch (normalizedNation) {
+    case "한국":
+    case "KR":
+    case "KOR":
             return new Intl.NumberFormat("ko-KR", {
                 style: "currency",
                 currency: "KRW",
@@ -10,6 +13,8 @@ export const formatCurrency = (value, nation) => {
             }).format(amount);
 
         case "미국":
+        case "US":
+        case "USA":
             return new Intl.NumberFormat("en-US", {
                 style: "currency",
                 currency: "USD",
@@ -18,6 +23,7 @@ export const formatCurrency = (value, nation) => {
             }).format(amount);
 
         case "일본":
+        case "JP":
             return new Intl.NumberFormat("ja-JP", {
                 style: "currency",
                 currency: "JPY",
@@ -25,6 +31,7 @@ export const formatCurrency = (value, nation) => {
             }).format(amount);
 
         case "유럽":
+        case "EU":
             return new Intl.NumberFormat("de-DE", {
                 style: "currency",
                 currency: "EUR",
@@ -123,4 +130,13 @@ export function formatDate(value) {
   }
 
   return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
+}
+
+export function getTodayDateString() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { createElement, useEffect, useMemo, useState, useCallback } from "react";
 import { stockService } from "../../api/stock/stockApi";
 import { nationService } from "../../api/nation/nationApi";
 
@@ -17,10 +17,12 @@ export function useStock() {
   const [nations, setNations] = useState([]);
 
   const [form, setForm] = useState(initialForm);
+  const [editingId, setEditingId] = useState(null);
   const [searchNtncd, setSearchNtncd] = useState("");
   const [searchStcktea, setSearchStcktea] = useState("");
   const [searchAlctn, setSearchAlctn] = useState("");
   const [searchStcknm, setSearchStcknm] = useState("");
+  const [searchUseyn, setSearchUseyn] = useState("Y");
 
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -58,6 +60,7 @@ export function useStock() {
           stcktea: searchStcktea,
           alctn: searchAlctn,
           stcknm: searchStcknm,
+          useyn: searchUseyn,
         };
 
         const res =
@@ -67,7 +70,8 @@ export function useStock() {
             activeSearchValues.ntncd,
             activeSearchValues.stcktea,
             activeSearchValues.alctn,
-            activeSearchValues.stcknm
+            activeSearchValues.stcknm,
+            activeSearchValues.useyn
           );
 
         if (
@@ -95,7 +99,7 @@ export function useStock() {
 
       }
     },
-    [searchNtncd, searchStcktea, searchAlctn, searchStcknm]
+    [searchNtncd, searchStcktea, searchAlctn, searchStcknm, searchUseyn]
   );
 
   useEffect(() => {
@@ -139,17 +143,14 @@ export function useStock() {
 
     try {
 
-      const res =
-        await stockService.createStock(
-          form
-        );
+      const res = editingId
+        ? await stockService.updateStock(editingId, form)
+        : await stockService.createStock(form);
 
-      alert(
-        res.data.message ??
-        "저장되었습니다."
-      );
+      alert(res.data.message ?? "저장되었습니다.");
 
       setForm(initialForm);
+      setEditingId(null);
 
       await loadStocks(1);
 
@@ -159,6 +160,22 @@ export function useStock() {
 
       alert("저장 실패");
     }
+  };
+
+  const edit = (stock) => {
+    setEditingId(stock.stckinfo_no);
+    setForm({
+      ntncd: stock.ntncd || "",
+      stcktea: stock.stcktea || "",
+      stcknm: stock.stcknm || "",
+      alctn: stock.alctn || "",
+      useyn: stock.useyn || "Y",
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm(initialForm);
   };
 
   // ===============================
@@ -200,12 +217,20 @@ export function useStock() {
       await stockService.resetStock();
 
       setForm(initialForm);
+      setEditingId(null);
       setSearchNtncd("");
       setSearchStcktea("");
       setSearchAlctn("");
       setSearchStcknm("");
+      setSearchUseyn("Y");
 
-      await loadStocks(1);
+      await loadStocks(1, {
+        ntncd: "",
+        stcktea: "",
+        alctn: "",
+        stcknm: "",
+        useyn: "Y",
+      });
 
     } catch (err) {
 
@@ -257,6 +282,42 @@ export function useStock() {
         label: "주식명",
       },
       {
+        key: "price",
+        label: "현재가",
+        render: (value, row) =>
+          value === null || value === undefined
+            ? "미조회"
+            : `${Number(value).toLocaleString()} ${row.currency ?? ""}`,
+      },
+      {
+        key: "change",
+        label: "전일 대비",
+        render: (_value, row) => {
+          if (row.price === null || row.price === undefined || row.previous_close === null || row.previous_close === undefined) {
+            return "-";
+          }
+
+          const change = Number(row.price) - Number(row.previous_close);
+          if (change > 0) {
+            return createElement(
+              "span",
+              { style: { color: "#d32f2f" } },
+              `▲ ${change.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+            );
+          }
+
+          if (change < 0) {
+            return createElement(
+              "span",
+              { style: { color: "#1976d2" } },
+              `▼ ${Math.abs(change).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+            );
+          }
+
+          return "0";
+        },
+      },
+      {
         key: "alctn",
         label: "배당주기",
       },
@@ -289,6 +350,8 @@ export function useStock() {
     setSearchAlctn,
     searchStcknm,
     setSearchStcknm,
+    searchUseyn,
+    setSearchUseyn,
 
     page,
     total,
@@ -296,8 +359,11 @@ export function useStock() {
 
     computedStocks,
     headers,
+    editingId,
 
     save,
+    edit,
+    cancelEdit,
     remove,
     reset,
 

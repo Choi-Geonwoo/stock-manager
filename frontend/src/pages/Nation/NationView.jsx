@@ -24,16 +24,16 @@ export default function NationView({
 }) {
   return (
     <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
-      <h2>국가 정보 관리</h2>
+      <h2>국가 관리</h2>
 
       {/* 검색 영역 */}
       <div className="m3-card search-section" style={{ order: 2 }}>
-        <h3>국가 정보 검색</h3>
+        <h3>국가 검색</h3>
 
         <div className="form-row">
+          <CommonSelect label="사용여부" value={searchUseyn} onChange={(e) => setSearchUseyn(e.target.value)} options={[{ value: "Y", label: "사용" }, { value: "N", label: "미사용" }]} />
           <CommonInput label="국가코드" placeholder="국가코드" value={searchNtncd} onChange={(e) => setSearchNtncd(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} />
           <CommonInput label="국가명" placeholder="국가명" value={searchNtnnm} onChange={(e) => setSearchNtnnm(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} />
-          <CommonSelect label="사용여부" value={searchUseyn} onChange={(e) => setSearchUseyn(e.target.value)} options={[{ value: "", label: "전체" }, { value: "Y", label: "사용" }, { value: "N", label: "미사용" }]} />
         </div>
 
         <div className="form-actions">
@@ -55,9 +55,31 @@ export default function NationView({
 
       {/* 등록 영역 */}
       <div className="m3-card register-section" style={{ order: 1 }}>
-        <h3>국가 정보 등록</h3>
+        <h3>국가 등록</h3>
 
         <div className="form-row">
+          <CommonSelect
+            label="사용여부"
+            value={form.useyn}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                useyn: e.target.value,
+              })
+            }
+            options={[
+              {
+                value: "Y",
+                label: "사용",
+              },
+              {
+                value: "N",
+                label: "미사용",
+              },
+            ]}
+            showPlaceholder={false}
+          />
+
           <CommonInput
             label="국가코드"
             placeholder="국가코드"
@@ -82,26 +104,6 @@ export default function NationView({
             }
           />
 
-          <CommonSelect
-            label="사용여부"
-            value={form.useyn}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                useyn: e.target.value,
-              })
-            }
-            options={[
-              {
-                value: "Y",
-                label: "사용",
-              },
-              {
-                value: "N",
-                label: "미사용",
-              },
-            ]}
-          />
         </div>
 
         <div className="form-actions">

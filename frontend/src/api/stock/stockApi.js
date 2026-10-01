@@ -13,7 +13,8 @@ export const stockService = {
         ntncd = "",
         stcktea = "",
         alctn = "",
-        stcknm = ""
+        stcknm = "",
+        useyn = ""
     ) =>
         axiosInstance.get(PATH, {
             params: {
@@ -23,6 +24,7 @@ export const stockService = {
                 stcktea,
                 alctn,
                 stcknm,
+                useyn,
             },
         }),
 
@@ -32,6 +34,12 @@ export const stockService = {
     createStock: (data) =>
         axiosInstance.post(
             PATH,
+            data
+        ),
+
+    updateStock: (id, data) =>
+        axiosInstance.put(
+            `${PATH}/${id}`,
             data
         ),
 

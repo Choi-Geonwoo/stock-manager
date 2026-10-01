@@ -1,7 +1,9 @@
+from datetime import datetime
+
 from fastapi import APIRouter
 from database import get_conn
-from schemas import StockCreate
-from datetime import datetime
+from schemas import StockCreate, StockUpdate
+from sql.stock_price_sql import CREATE_STOCK_MARKET_PRICE
 from utils.utils import clean_filter
 
 from sql.stock_sql import *
@@ -16,7 +18,8 @@ def get_stocks(
     ntncd: str = "",
     stcktea: str = "",
     alctn: str = "",
-    stcknm: str = ""
+    stcknm: str = "",
+    useyn: str = ""
 ):
 
     conn = get_conn()
@@ -24,10 +27,14 @@ def get_stocks(
 
     try:
 
+        cur.execute(CREATE_STOCK_MARKET_PRICE)
+        conn.commit()
+
         ntncd = clean_filter(ntncd)
         stcktea = clean_filter(stcktea)
         alctn = clean_filter(alctn)
         stcknm = clean_filter(stcknm)
+        useyn = clean_filter(useyn)
 
         params = (
             ntncd,
@@ -38,6 +45,8 @@ def get_stocks(
             alctn,
             stcknm,
             stcknm,
+            useyn,
+            useyn,
         )
 
         cur.execute(
@@ -136,6 +145,37 @@ def create_stock(
 
     finally:
 
+        cur.close()
+        conn.close()
+
+
+@router.put("/stock/{id}")
+def update_stock(id: str, data: StockUpdate):
+    conn = get_conn()
+    cur = conn.cursor()
+
+    try:
+        cur.execute(
+            UPDATE_STOCK,
+            (
+                data.ntncd,
+                data.stcktea.upper(),
+                data.stcknm,
+                data.alctn,
+                data.useyn,
+                id,
+            ),
+        )
+        if cur.rowcount == 0:
+            conn.rollback()
+            return {"result": "error", "message": "수정할 종목을 찾을 수 없습니다."}
+
+        conn.commit()
+        return {"result": "success", "message": "수정완료"}
+    except Exception as error:
+        conn.rollback()
+        return {"result": "error", "message": str(error)}
+    finally:
         cur.close()
         conn.close()
 

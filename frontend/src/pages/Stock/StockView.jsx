@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   CrudButtons,
   CommonInput,
@@ -13,6 +14,7 @@ const ALCTN_OPTIONS = [
   { value: "04,07,10,12", label: "04,07,10,12" },
   { value: "반기", label: "반기" },
   { value: "년", label: "년" },
+  { value: "없음", label: "없음" },
 ];
 
 const USE_OPTIONS = [
@@ -32,6 +34,8 @@ export default function StockView({
   setSearchAlctn,
   searchStcknm,
   setSearchStcknm,
+  searchUseyn,
+  setSearchUseyn,
 
   page,
   total,
@@ -41,11 +45,25 @@ export default function StockView({
   headers,
 
   save,
+  editingId,
+  edit,
+  cancelEdit,
   remove,
   reset,
   handleSearch,
   loadStocks,
 }) {
+  const registerSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (!editingId || !registerSectionRef.current) {
+      return;
+    }
+
+    registerSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    registerSectionRef.current.querySelector("select, input")?.focus();
+  }, [editingId]);
+
   const handleFormChange =
     (field, convert) =>
     (e) => {
@@ -70,13 +88,13 @@ export default function StockView({
 
   return (
     <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
-      <h2>주식 정보 관리</h2>
+      <h2>주식 관리</h2>
 
       {/* 검색 */}
       <div className="m3-card search-section" style={{ order: 2 }}>
         <h3>주식 검색</h3>
 
-        <div className="form-row" style={{ display: "flex", flexWrap: "nowrap", gap: "12px", alignItems: "end" }}>
+        <div className="form-row">
           <div style={{ flex: 1 }}>
             <CommonSelect
               label="국가"
@@ -105,6 +123,18 @@ export default function StockView({
           </div>
 
           <div style={{ flex: 1 }}>
+            <CommonSelect
+              label="사용여부"
+              value={searchUseyn}
+              onChange={(e) => setSearchUseyn(e.target.value)}
+              options={[
+                { value: "Y", label: "사용" },
+                { value: "N", label: "미사용" },
+              ]}
+            />
+          </div>
+
+          <div style={{ flex: 1 }}>
             <CommonInput
               label="주식명"
               placeholder="주식명"
@@ -121,30 +151,37 @@ export default function StockView({
 
         <div className="form-actions">
           <button
-            className="btn btn-primary"
+            className="btn btn-search"
             onClick={handleSearch}
           >
             검색
           </button>
 
           <button
-            className="btn btn-gray"
+            className="btn btn-reset"
             onClick={() => {
               setSearchNtncd("");
               setSearchStcktea("");
               setSearchAlctn("");
               setSearchStcknm("");
-              loadStocks(1);
+              setSearchUseyn("Y");
+              loadStocks(1, {
+                ntncd: "",
+                stcktea: "",
+                alctn: "",
+                stcknm: "",
+                useyn: "Y",
+              });
             }}
           >
-            전체
+            초기화
           </button>
         </div>
       </div>
 
       {/* 등록 */}
-      <div className="m3-card register-section" style={{ order: 1 }}>
-        <h3>주식 등록</h3>
+      <div ref={registerSectionRef} className="m3-card register-section" style={{ order: 1 }}>
+        <h3>{editingId ? "주식 수정" : "주식 등록"}</h3>
 
         <div className="form-row">
           <CommonSelect
@@ -152,6 +189,23 @@ export default function StockView({
             value={form.ntncd}
             onChange={handleFormChange("ntncd")}
             options={nationOptions}
+            showPlaceholder={false}
+          />
+
+          <CommonSelect
+            label="배당주기"
+            value={form.alctn}
+            onChange={handleFormChange("alctn")}
+            options={ALCTN_OPTIONS}
+            showPlaceholder={false}
+          />
+
+          <CommonSelect
+            label="사용여부"
+            value={form.useyn}
+            onChange={handleFormChange("useyn")}
+            options={USE_OPTIONS}
+            showPlaceholder={false}
           />
 
           <CommonInput
@@ -172,40 +226,11 @@ export default function StockView({
           />
         </div>
 
-        <div className="form-row">
-          <CommonSelect
-            label="배당주기"
-            value={form.alctn}
-            onChange={handleFormChange("alctn")}
-            options={ALCTN_OPTIONS}
-          />
-
-          <CommonSelect
-            label="사용여부"
-            value={form.useyn}
-            onChange={handleFormChange("useyn")}
-            options={USE_OPTIONS}
-          />
-
-          {/* 레이아웃 유지용 */}
-          <div className="horizontal-form-group display_hidden">
-            <span className="form-text-label">
-              1
-            </span>
-
-            <div className="input-block">
-              <input
-                className="input"
-                disabled
-              />
-            </div>
-          </div>
-        </div>
-
         <div className="form-actions">
           <CrudButtons
             onSave={save}
-            onReset={reset}
+            onReset={editingId ? cancelEdit : reset}
+            saveLabel={editingId ? "수정" : "등록"}
             canSearch={false}
           />
         </div>
@@ -221,6 +246,7 @@ export default function StockView({
           headers={headers}
           rows={computedStocks}
           rowKey="stckinfo_no"
+          onEdit={edit}
           onDelete={remove}
         />
 
@@ -234,6 +260,7 @@ export default function StockView({
               stcktea: searchStcktea,
               alctn: searchAlctn,
               stcknm: searchStcknm,
+              useyn: searchUseyn,
             })
           }
         />

@@ -11,7 +11,7 @@ import {
 } from "./dividendCrud";
 
 import { buildChartData } from "./dividendChart";
-import { formatCurrency } from "../../utils/comUtils";
+import { formatCurrency, getTodayDateString } from "../../utils/comUtils";
 
 const PAGE_SIZE = 10;
 
@@ -20,7 +20,7 @@ export function useDividend() {
     alctndlngdsctn_no: "",
     bncd: "",
     stcktea: "",
-    dlngymd: "",
+    dlngymd: getTodayDateString(),
     dlngamt: "",
     dvdnd: "",
     filenm: "",
@@ -278,16 +278,7 @@ export function useDividend() {
       key: "row_index",
     },
     {
-      label: "은행명",
-      key: "bnnm",
-    },
-    {
-      label: "주식종목",
-      key: "stcknm",
-      render: (val, row) => val || row.stcktea || "-",
-    },
-    {
-      label: "거래일자",
+      label: "거래일",
       key: "dlngymd",
       render: (val) => {
         if (!val) return "-";
@@ -304,6 +295,16 @@ export function useDividend() {
         );
       },
     },
+    {
+      label: "은행·증권명",
+      key: "bnnm",
+    },
+    {
+      label: "주식종목",
+      key: "stcknm",
+      render: (val, row) => val || row.stcktea || "-",
+    },
+    
     {
       label: "거래금액",
       key: "dlngamt",

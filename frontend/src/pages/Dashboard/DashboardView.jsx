@@ -31,6 +31,11 @@ export default function DashboardView({
 }) {
   const totalInvestment = dashboardSummary.totalInvestment || { krw: 0, usd: 0 };
   const annualDividendByNation = dashboardSummary.annualDividendByNation || [];
+  const dividendCagrByNation = dashboardSummary.dividendCagrByNation || [];
+  const investmentByNation = [
+    { country: "한국", amount: totalInvestment.krw, changeRate: dashboardSummary.investmentChangeByNation?.한국 },
+    { country: "미국", amount: totalInvestment.usd, changeRate: dashboardSummary.investmentChangeByNation?.미국 },
+  ].filter((item) => item.amount > 0);
   const averageMonthlyDividendByNation = dashboardSummary.averageMonthlyDividendByNation || [];
   const dividendChangeRate = dashboardSummary.dividendChangeRate;
   const dividendChangeText = dividendChangeRate === null
@@ -39,7 +44,7 @@ export default function DashboardView({
 
   return (
     <div className="dashboard-page">
-      <h1>배당 대시보드</h1>
+      <h1>대시보드</h1>
 
       <div className="kpi-grid">
         <KpiCard title="총 배당금">
@@ -51,10 +56,7 @@ export default function DashboardView({
         </KpiCard>
 
         <KpiCard title="총 투자금액">
-          <div className="kpi-amount-list">
-            <strong>{formatCurrency(totalInvestment.krw, "한국")}</strong>
-            <strong>{formatCurrency(totalInvestment.usd, "미국")}</strong>
-          </div>
+          <ThisMonthByNation items={investmentByNation} emptyText="총 투자 데이터 없음" />
         </KpiCard>
 
         <KpiCard title="올해 배당금">
@@ -67,6 +69,20 @@ export default function DashboardView({
 
         <KpiCard title="전월 대비 배당금 증감률">
           <p>{dividendChangeText}</p>
+        </KpiCard>
+
+        <KpiCard title="배당성장률 (CAGR)">
+          {dividendCagrByNation.length === 0 ? (
+            <p>데이터 없음</p>
+          ) : (
+            <div className="kpi-amount-list">
+              {dividendCagrByNation.map(({ country, rate }) => (
+                <strong key={country}>
+                  {country}: {rate === null ? "데이터 부족" : `${rate >= 0 ? "+" : ""}${rate.toFixed(1)}%`}
+                </strong>
+              ))}
+            </div>
+          )}
         </KpiCard>
 
         <KpiCard title="배당 지급 횟수 및 평균 배당금">

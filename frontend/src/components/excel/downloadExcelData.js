@@ -14,8 +14,9 @@ export default function downloadExcelData({ rows, headers, fileName, sheetName =
     const excelRows = rows.map((row) => {
         const converted = {};
 
-        normalizedHeaders.forEach(({ key, label }) => {
-            converted[label] = row?.[key] ?? "";
+        normalizedHeaders.forEach(({ key, label, render }) => {
+            const value = render ? render(row?.[key], row) : row?.[key];
+            converted[label] = value ?? "";
         });
 
         return converted;

@@ -74,14 +74,25 @@ export default function DividendDetailModal({
     };
 
     return (
-        <CommonModal open={open} title="상세보기" onClose={onClose}>
+        <CommonModal open={open} title="배당 수정" onClose={onClose}>
+            <div className="register-section register-modal-form">
             <p className="detail-no-text" style={{ fontWeight: 'bold', marginBottom: '15px' , display: 'none' }} >
                 거래번호 : {localDetail.alctndlngdsctn_no}
             </p>
 
+            <div className="register-modal-fields">
+            {/* ⭕ 배당일 */}
+            <CommonInput
+                label="배당일"
+                type="date"
+                value={localDetail.dlngymd}
+                onChange={(e) => handleLocalChange("dlngymd", e.target.value)}
+            />
+            <br />
+
             {/* ⭕ 은행/증권 선택 */}
             <CommonSelect
-                label="은행"
+                label="은행·증권"
                 value={localDetail.bncd || ""}
                 onChange={(e) => handleLocalChange("bncd", e.target.value)}
                 options={banks.map((b, idx) => {
@@ -97,6 +108,7 @@ export default function DividendDetailModal({
                     const parsedCode = code ? String(code).trim() : `BANK_${idx}`;
                     return { value: parsedCode, label: `${parsedCode} - ${name || parsedCode}` };
                 })}
+                showPlaceholder={false}
             />
             <br />
 
@@ -126,23 +138,7 @@ export default function DividendDetailModal({
                         label: `${parsedTicker} - ${parsedName}`
                     };
                 })}
-            />
-            <br />
-
-            {/* ⭕ 거래일자 */}
-            <CommonInput
-                label="거래일자"
-                type="date"
-                value={localDetail.dlngymd}
-                onChange={(e) => handleLocalChange("dlngymd", e.target.value)}
-            />
-            <br />
-
-            {/* ⭕ 거래금액 */}
-            <CommonInput
-                label="거래금액"
-                value={formatCurrency(localDetail.dlngamt, localDetail.ntnnm)}
-                onChange={(e) => handleLocalChange("dlngamt", e.target.value)}
+                showPlaceholder={false}
             />
             <br />
 
@@ -154,8 +150,16 @@ export default function DividendDetailModal({
             />
             <br />
 
-            <div className="file-upload-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-                <label className="form-label" style={{ flex: '0 0 80px' }}>파일</label>
+            {/* ⭕ 거래금액 */}
+            <CommonInput
+                label="거래금액"
+                value={formatCurrency(localDetail.dlngamt, localDetail.ntnnm)}
+                onChange={(e) => handleLocalChange("dlngamt", e.target.value)}
+            />
+            <br />
+
+            <div className="file-upload-wrapper">
+                <label className="form-label">파일</label>
                 <input
                     type="file"
                     ref={fileInputRef}
@@ -175,26 +179,24 @@ export default function DividendDetailModal({
                         {selectedFileName || localDetail?.filenm || "파일 선택"}
                     </button>
             </div>
+            </div>
 
-            {(preview || localDetail.filenm) && (
-                <div className="image-preview-wrapper" style={{ marginBottom: '20px' }}>
+            <div className="image-preview-wrapper dividend-image-preview">
                     <img
                         src={
                             preview
                                 ? preview
-                                : `http://127.0.0.1:8000/uploads/${String(localDetail.dlngymd).replace(/[^0-9]/g, "").slice(0, 4)}/${String(localDetail.dlngymd).replace(/[^0-9]/g, "").slice(4, 6)}/${localDetail.filenm}`
+                                : localDetail.filenm
+                                    ? `http://127.0.0.1:8000/uploads/${String(localDetail.dlngymd).replace(/[^0-9]/g, "").slice(0, 4)}/${String(localDetail.dlngymd).replace(/[^0-9]/g, "").slice(4, 6)}/${localDetail.filenm}`
+                                    : "/images.png"
                         }
-                        alt="preview"
-                        style={{
-                            width: "100%",
-                            maxHeight: 350,
-                            objectFit: "contain",
-                            borderRadius: "8px",
-                            border: "1px solid #e0e0e0"
+                        alt="배당 이미지 미리보기"
+                        onError={(event) => {
+                            event.currentTarget.onerror = null;
+                            event.currentTarget.src = "/images.png";
                         }}
                     />
-                </div>
-            )}
+            </div>
 
             <div className="form-actions" style={{ display: 'flex', gap: '10px' }}>
                 <button 
@@ -215,6 +217,7 @@ export default function DividendDetailModal({
                 >
                     삭제
                 </button>
+            </div>
             </div>
         </CommonModal>
     );

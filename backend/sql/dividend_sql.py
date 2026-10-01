@@ -16,6 +16,7 @@ SELECT
     a.dlngymd,
     a.dlngamt,
     a.dvdnd,
+    a.delyn,
     (
         SELECT filenm
         FROM fileinfo f
@@ -29,10 +30,12 @@ JOIN bninfr b
 JOIN ntnInfo c
     ON c.ntncd = s.ntncd and c.USEYN = 'Y'
 WHERE a.delyn='N'
+    AND s.delyn='N'
+    AND s.useyn='Y'
   AND (%s = '' OR substring(a.dlngymd,1,4) = %s)
   AND (%s = '' OR substring(a.dlngymd,5,2) = %s)
   AND (%s = '' OR b.bncd = %s)
-  AND (%s = '' OR s.stcktea = %s)
+    AND (%s = '' OR s.stcknm ILIKE '%%' || %s || '%%')
 ORDER BY a.dlngymd DESC
 LIMIT %s OFFSET %s
 """
@@ -64,10 +67,12 @@ FROM
     JOIN bninfr b
         ON b.bncd = a.bncd
     WHERE a.delyn='N'
+            AND s.delyn='N'
+            AND s.useyn='Y'
       AND (%s = '' OR substring(a.dlngymd,1,4) = %s)
       AND (%s = '' OR substring(a.dlngymd,5,2) = %s)
       AND (%s = '' OR b.bncd = %s)
-      AND (%s = '' OR s.stcknm = %s)
+    AND (%s = '' OR s.stcknm ILIKE '%%' || %s || '%%')
 ) T
 """
 
@@ -110,7 +115,12 @@ WHERE
     AND (%s = '' OR EXTRACT(YEAR FROM A.DLNGYMD::DATE)::TEXT = %s)
     AND (%s = '' OR TO_CHAR(A.DLNGYMD::DATE, 'MM')::TEXT = %s)
     AND (%s = '' OR A.BNCD = %s)
-    AND (%s = '' OR A.STCKTEA = %s)
+    AND (%s = '' OR EXISTS (
+        SELECT 1
+        FROM STCKINFO S
+        WHERE S.STCKTEA = A.STCKTEA
+            AND S.STCKNM ILIKE '%%' || %s || '%%'
+    ))
 GROUP BY EXTRACT(YEAR FROM A.DLNGYMD::DATE)
 	,format_currency(B.NTNCD)
 ORDER BY

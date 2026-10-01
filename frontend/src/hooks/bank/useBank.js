@@ -10,8 +10,9 @@ export function useBank() {
     useyn: "Y",
   });
 
-  const [searchField, setSearchField] = useState("bncd");
-  const [keyword, setKeyword] = useState("");
+  const [searchCode, setSearchCode] = useState("");
+  const [searchName, setSearchName] = useState("");
+  const [searchUseyn, setSearchUseyn] = useState("");
 
   const loadBanks = async () => {
     try {
@@ -33,9 +34,10 @@ export function useBank() {
   const search = async () => {
     try {
       const res =
-        await bankService.searchBanks(
-          searchField,
-          keyword.trim()
+        await bankService.searchBanksByCodeAndName(
+          searchCode.trim(),
+          searchName.trim(),
+          searchUseyn
         );
 
       setBanks(
@@ -49,12 +51,12 @@ export function useBank() {
 
   const save = async () => {
     if (!form.bncd.trim()) {
-      alert("은행/증권코드를 입력하세요.");
+      alert("은행·증권코드를 입력하세요.");
       return;
     }
 
     if (!form.bnnm.trim()) {
-      alert("은행/증권명을 입력하세요.");
+      alert("은행·증권명을 입력하세요.");
       return;
     }
 
@@ -107,11 +109,11 @@ export function useBank() {
     },
     {
       key: "bncd",
-      label: "은행/증권코드",
+      label: "은행·증권코드",
     },
     {
       key: "bnnm",
-      label: "은행/증권명",
+      label: "은행·증권명",
     },
     {
       key: "useyn",
@@ -121,24 +123,18 @@ export function useBank() {
           ? "사용"
           : "미사용",
     },
-    {
-      key: "delyn",
-      label: "삭제여부",
-      render: (value) =>
-        value === "Y"
-          ? "삭제"
-          : "미삭제",
-    },
   ];
 
   return {
     banks,
     form,
     setForm,
-    searchField,
-    setSearchField,
-    keyword,
-    setKeyword,
+    searchCode,
+    setSearchCode,
+    searchName,
+    setSearchName,
+    searchUseyn,
+    setSearchUseyn,
     search,
     save,
     remove,

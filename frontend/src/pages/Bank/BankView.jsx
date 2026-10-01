@@ -9,10 +9,12 @@ export default function BankView({
   banks,
   form,
   setForm,
-  searchField,
-  setSearchField,
-  keyword,
-  setKeyword,
+  searchCode,
+  setSearchCode,
+  searchName,
+  setSearchName,
+  searchUseyn,
+  setSearchUseyn,
   search,
   save,
   remove,
@@ -22,41 +24,46 @@ export default function BankView({
 }) {
   return (
     <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
-      <h2>은행 정보 관리</h2>
+      <h2>은행·증권 관리</h2>
 
       {/* 검색 */}
       <div className="m3-card search-section" style={{ order: 2 }}>
-        <h3>은행/증권 검색</h3>
+        <h3>은행·증권 검색</h3>
 
         <div className="form-row">
           <CommonSelect
-            label="검색조건"
-            value={searchField}
-            onChange={(e) =>
-              setSearchField(
-                e.target.value
-              )
-            }
+            label="사용여부"
+            value={searchUseyn}
+            onChange={(e) => setSearchUseyn(e.target.value)}
             options={[
-              {
-                value: "bncd",
-                label:
-                  "은행/증권코드",
-              },
-              {
-                value: "bnnm",
-                label:
-                  "은행/증권명",
-              },
+              { value: "Y", label: "사용" },
+              { value: "N", label: "미사용" },
             ]}
+              showPlaceholder={true}
           />
 
           <CommonInput
-            label="검색어"
-            placeholder="검색어 입력"
-            value={keyword}
+            label="은행·증권명"
+            placeholder="은행·증권명"
+            value={searchName}
             onChange={(e) =>
-              setKeyword(
+              setSearchName(
+                e.target.value
+              )
+            }
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                search();
+              }
+            }}
+          />
+
+          <CommonInput
+            label="은행코드"
+            placeholder="은행코드"
+            value={searchCode}
+            onChange={(e) =>
+              setSearchCode(
                 e.target.value
               )
             }
@@ -74,7 +81,9 @@ export default function BankView({
             canSave={false}
             onSearch={search}
             onReset={() => {
-              setKeyword("");
+              setSearchUseyn("");
+              setSearchCode("");
+              setSearchName("");
               loadBanks();
             }}
           />
@@ -84,10 +93,37 @@ export default function BankView({
       {/* 등록 */}
       <div className="m3-card register-section" style={{ order: 1 }}>
         <h3>
-          은행/증권 정보 등록
+          은행·증권 등록
         </h3>
 
         <div className="form-row">
+          <CommonSelect
+            label="사용여부"
+            value={form.useyn}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                useyn: e.target.value,
+              })
+            }
+            options={[
+              { value: "Y", label: "사용" },
+              { value: "N", label: "미사용" },
+            ]}
+            showPlaceholder={false}
+          />
+
+          <CommonInput
+            label="은행·증권명"
+            value={form.bnnm}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                bnnm: e.target.value,
+              })
+            }
+          />
+
           <CommonInput
             label="은행코드"
             value={form.bncd}
@@ -100,39 +136,6 @@ export default function BankView({
             }
           />
 
-          <CommonInput
-            label="은행/증권명"
-            value={form.bnnm}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                bnnm:
-                  e.target.value,
-              })
-            }
-          />
-
-          <CommonSelect
-            label="사용여부"
-            value={form.useyn}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                useyn:
-                  e.target.value,
-              })
-            }
-            options={[
-              {
-                value: "Y",
-                label: "사용",
-              },
-              {
-                value: "N",
-                label: "미사용",
-              },
-            ]}
-          />
         </div>
 
         <div className="form-actions">
@@ -147,7 +150,7 @@ export default function BankView({
       {/* 목록 */}
       <div className="m3-card result-section" style={{ order: 3 }}>
         <div className="table-header-panel">
-          <h3>은행/증권 목록 (총 {banks.length}건)</h3>
+          <h3>은행·증권 목록 (총 {banks.length}건)</h3>
         </div>
 
         <CommonTable

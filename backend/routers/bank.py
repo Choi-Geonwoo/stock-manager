@@ -127,7 +127,10 @@ def get_banks():
 @router.get("/bank/search")
 def search_bank(
     field: str = "",
-    keyword: str = ""
+    keyword: str = "",
+    bncd: str = "",
+    bnnm: str = "",
+    useyn: str = ""
 ):
 
     conn = get_conn()
@@ -138,7 +141,25 @@ def search_bank(
         sql = SEARCH_BANK
         params = []
 
-        if keyword:
+        if bncd:
+            sql += """
+                AND bncd ILIKE %s
+            """
+            params.append(f"%{bncd}%")
+
+        if bnnm:
+            sql += """
+                AND bnnm ILIKE %s
+            """
+            params.append(f"%{bnnm}%")
+
+        if useyn:
+            sql += """
+                AND useyn = %s
+            """
+            params.append(useyn)
+
+        if keyword and not (bncd or bnnm):
 
             if field == "bncd":
 

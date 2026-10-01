@@ -8,6 +8,9 @@ export default function CommonInput({
   onChange
 }) {
   const [error, setError] = useState("");
+  const inputPlaceholder = type === "text"
+    ? placeholder || label || "입력"
+    : placeholder;
 
   const handleChange = (e) => {
     if (type === "file") {
@@ -41,7 +44,7 @@ export default function CommonInput({
         <input
           className="input"
           type={type}
-          placeholder={placeholder}
+          placeholder={inputPlaceholder}
           value={type === "file" ? undefined : value}
           onChange={handleChange}
         />

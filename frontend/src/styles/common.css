@@ -73,6 +73,99 @@ body {
     min-width: 0; /* 내부 input 때문에 flex 터지는 현상 방지 */
 }
 
+.search-section .form-row,
+.register-section .form-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+}
+
+.search-section .horizontal-form-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.register-section .horizontal-form-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.search-section .form-group,
+.search-section .input-block,
+.register-section .form-group,
+.register-section .input-block {
+    width: 100%;
+}
+
+.search-section .form-text-label,
+.search-section .form-label,
+.search-section .form-group > label,
+.register-section .form-text-label,
+.register-section .form-label,
+.register-section .form-group > label {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding-left: 0;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    color: #44474e;
+    white-space: nowrap;
+}
+
+.register-modal-form .register-modal-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.register-modal-form .register-modal-fields > br {
+    display: none;
+}
+
+.register-modal-form .file-upload-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-bottom: 0;
+}
+
+.register-modal-form .file-upload-wrapper > .form-label {
+    width: 100%;
+    padding-left: 0;
+}
+
+.register-modal-form .file-btn {
+    width: 100%;
+    max-width: none;
+}
+
+.dividend-image-preview {
+    display: flex;
+    width: 100%;
+    height: 220px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-sizing: border-box;
+    margin: 20px 0;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.dividend-image-preview img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
 /* 수직 형태의 기본 폼 그룹 (구글 권장 표준) */
 .form-group {
     display: flex;
@@ -198,6 +291,47 @@ body {
 .btn-info { 
     background: #006689; 
     color: #ffffff; 
+}
+
+/* 기능별 버튼 스타일 */
+.btn-search,
+.btn-submit {
+    background: #0b57d0;
+    color: #ffffff;
+}
+
+.btn-register,
+.btn-register {
+    background: #146c36;
+    color: #ffffff;
+}
+
+.btn-download {
+    background: #146c36;
+    color: #ffffff;
+}
+
+.btn-upload {
+    background: #006689;
+    color: #ffffff;
+}
+
+.btn-edit,
+.btn-refresh {
+    background: #e8def8;
+    color: #4a277a;
+}
+
+.btn-reset,
+.btn-cancel,
+.btn-page {
+    background: #e1e3e1;
+    color: #1f1f1f;
+}
+
+.btn-delete {
+    background: #b3261e;
+    color: #ffffff;
 }
 
 /* 3. 비활성화 상태 (Material 3 Disabled 규격) 
@@ -348,6 +482,10 @@ body {
         flex-direction: column;
         gap: 16px;
         margin-bottom: 0;
+    }
+    .search-section .form-row,
+    .register-section .form-row {
+        grid-template-columns: 1fr;
     }
     .horizontal-form-group {
         flex-direction: column;

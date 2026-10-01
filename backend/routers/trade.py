@@ -1,8 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from typing import Optional
 
 from database import get_conn
-from schemas import TradeCreate
+from schemas import TradeCreate, TradeUpdate
 from utils.date_util import DateTimeUtil
 from utils.utils import clean_filter
 
@@ -102,6 +102,50 @@ def create_trade(data: TradeCreate):
         conn.close()
 
 
+@router.put("/trade")
+def update_trade(data: TradeUpdate):
+    conn = get_conn()
+    cur = conn.cursor()
+
+    try:
+        cur.execute(SELECT_ACTIVE_TRADE, (data.trade_no,))
+        if cur.fetchone() is None:
+            raise HTTPException(status_code=404, detail="거래 내역을 찾을 수 없습니다.")
+
+        cur.execute(
+            UPDATE_TRADE,
+            (
+                data.dlngymd.replace("-", ""),
+                clean_filter(data.bncd),
+                clean_filter(data.stcktea),
+                data.dlngamt,
+                clean_filter(data.clsf),
+                clean_filter(data.byngyn),
+                data.stckcnt,
+                data.trade_no,
+            )
+        )
+        conn.commit()
+
+        return {
+            "result": "success",
+            "message": "수정완료"
+        }
+
+    except HTTPException:
+        conn.rollback()
+        raise
+    except Exception as e:
+        conn.rollback()
+        return {
+            "result": "error",
+            "message": str(e)
+        }
+    finally:
+        cur.close()
+        conn.close()
+
+
 @router.delete("/trade/{id}")
 def delete_trade(id: str):
     conn = get_conn()
@@ -161,6 +205,7 @@ def search_trades(
     endDate: Optional[str] = None,
     bncd: Optional[str] = None,
     stcktea: Optional[str] = None,
+    stcknm: Optional[str] = None,
     clsf: Optional[str] = None,
     byngyn: Optional[str] = None
 ):
@@ -188,6 +233,11 @@ def search_trades(
         if clean_filter(stcktea):
             base_query += "\nAND t.stcktea = %s"
             params.append(stcktea)
+
+        stock_name = clean_filter(stcknm).strip()
+        if stock_name:
+            base_query += "\nAND s.stcknm ILIKE %s"
+            params.append(f"%{stock_name}%")
 
         if clean_filter(clsf):
             base_query += "\nAND t.clsf = %s"
