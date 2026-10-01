@@ -2,6 +2,7 @@ SELECT_BALANCE = """
 SELECT
     D.ntnnm,
     C.stcknm,
+    latest_price.price AS current_price,
 
     COALESCE(SUM(CASE WHEN A.byngyn = 'Y' THEN A.stckcnt END), 0) AS buy_cnt,
     COALESCE(SUM(CASE WHEN A.byngyn = 'N' THEN A.stckcnt END), 0) AS sell_cnt,
@@ -20,6 +21,14 @@ LEFT JOIN stckinfo C
     ON A.stcktea = C.stcktea
 LEFT JOIN ntninfo D
     ON C.ntncd = D.ntncd
+LEFT JOIN LATERAL (
+        SELECT price
+        FROM stock_market_price
+        WHERE ntncd = C.ntncd
+            AND stcktea = C.stcktea
+        ORDER BY fetched_at DESC
+        LIMIT 1
+) latest_price ON TRUE
 LEFT JOIN (
     SELECT 
         stcktea,
@@ -36,6 +45,7 @@ WHERE
 GROUP BY
     D.ntnnm,
     C.stcknm,
+    latest_price.price,
     e.avg_dlngamt,
     e.sum_dlngamt
 HAVING

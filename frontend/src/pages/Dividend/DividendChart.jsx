@@ -90,7 +90,7 @@ export default function DividendChart({ monthlyTable = [], selectedYear = "", se
 
             acc.push(nextItem);
             return acc;
-        }, []);
+        }, []).sort((left, right) => Number(left.year) - Number(right.year));
 
     const chartXAxisKey = selectedYearText ? "month" : "year";
     const chartTitle = selectedYearText

@@ -3,6 +3,7 @@ export default function CommonTable({
     rows = [],
     rowKey = "id",
     onDelete,
+    onEdit,
     onRowClick
 }) {
     // 특정 화면의 도메인(매수/매도) 필터를 제거하고 안전한 문자열 변환만 유지
@@ -26,6 +27,7 @@ export default function CommonTable({
                         {headers.map((header, idx) => (
                             <th key={`${header.key}_${idx}`}>{header.label}</th>
                         ))}
+                        {onEdit && <th>수정</th>}
                         {onDelete && <th>삭제</th>}
                     </tr>
                 </thead>
@@ -33,7 +35,7 @@ export default function CommonTable({
                     {rows.length === 0 ? (
                         <tr>
                             <td
-                                colSpan={headers.length + (onDelete ? 1 : 0)}
+                                colSpan={headers.length + (onEdit ? 1 : 0) + (onDelete ? 1 : 0)}
                                 style={{ textAlign: "center", padding: "20px" }}
                             >
                                 조회된 데이터가 없습니다.
@@ -57,10 +59,23 @@ export default function CommonTable({
                                             }
                                         </td>
                                     ))}
+                                    {onEdit && (
+                                        <td>
+                                            <button
+                                                className="btn btn-edit"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onEdit(row);
+                                                }}
+                                            >
+                                                수정
+                                            </button>
+                                        </td>
+                                    )}
                                     {onDelete && (
                                         <td>
                                             <button
-                                                className="btn btn-danger"
+                                                className="btn btn-delete"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     onDelete(row[rowKey]);

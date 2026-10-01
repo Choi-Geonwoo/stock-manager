@@ -37,7 +37,7 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
         >
             {/* [처음] 버튼: 첫 페이지로 점프 (현재 1페이지면 비활성화) */}
             <button 
-                className="btn btn-gray" 
+                className="btn btn-page"
                 disabled={page === 1}
                 onClick={() => onChange(1)}
                 style={{ padding: "4px 8px", fontSize: "13px" }}
@@ -47,7 +47,7 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
 
             {/* [이전] 버튼: 현재 블록의 이전 블록 끝 페이지로 이동 (예: 11페이지에서 누르면 10페이지로) */}
             <button 
-                className="btn btn-gray" 
+                className="btn btn-page"
                 disabled={startPage === 1}
                 onClick={() => onChange(startPage - 1)}
                 style={{ padding: "4px 8px", fontSize: "13px" }}
@@ -59,7 +59,7 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
             {pageNumbers.map((p) => (
                 <button
                     key={p}
-                    className={`btn ${page === p ? "btn-primary" : "btn-gray"}`}
+                    className={`btn ${page === p ? "btn-submit" : "btn-page"}`}
                     style={{ 
                         fontWeight: page === p ? "bold" : "normal", 
                         minWidth: "34px",
@@ -74,7 +74,7 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
 
             {/* [다음] 버튼: 다음 블록의 첫 페이지로 이동 (예: 10페이지에서 누르면 11페이지로) */}
             <button 
-                className="btn btn-gray" 
+                className="btn btn-page"
                 disabled={endPage === totalPages}
                 onClick={() => onChange(endPage + 1)}
                 style={{ padding: "4px 8px", fontSize: "13px" }}
@@ -84,7 +84,7 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
 
             {/* [끝] 버튼: 맨 마지막 페이지로 점프 (현재 마지막 페이지면 비활성화) */}
             <button 
-                className="btn btn-gray" 
+                className="btn btn-page"
                 disabled={page === totalPages}
                 onClick={() => onChange(totalPages)}
                 style={{ padding: "4px 8px", fontSize: "13px" }}

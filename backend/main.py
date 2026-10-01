@@ -12,6 +12,7 @@ from routers.calendar import router as calendar_router
 from routers.dividend import router as dividend_router
 from routers.nation import router as nation_router
 from routers.stock import router as stock_router
+from routers.stock_price import router as stock_price_router
 from routers.trade import router as trade_router
 
 env_path = Path(__file__).resolve().parent.parent / ".env"
@@ -51,6 +52,7 @@ app.mount(
 app.include_router(bank_router)
 app.include_router(nation_router)
 app.include_router(stock_router)
+app.include_router(stock_price_router)
 app.include_router(trade_router)
 app.include_router(dividend_router)
 app.include_router(calendar_router)

@@ -1,4 +1,4 @@
-import { formatCurrency, getCurrencySymbol } from "../../../utils/comUtils";
+import { formatCurrency } from "../../../utils/comUtils";
 
 export default function ThisMonthByNation({ items, emptyText = "이번달 배당 데이터 없음" }) {
   if (!items || items.length === 0) {
@@ -10,9 +10,16 @@ export default function ThisMonthByNation({ items, emptyText = "이번달 배당
       {items.map((item) => (
         <div key={item.country} className="country-amount-item">
           <span>{item.country}</span>
-          <strong>
-            {getCurrencySymbol(item.country)} {formatCurrency(item.amount)}
-          </strong>
+          <div>
+            <strong>{formatCurrency(item.amount, item.country)}</strong>
+            {item.changeRate !== undefined && (
+              <small className="amount-change-rate">
+                {item.changeRate === null
+                  ? "데이터 없음"
+                  : `${item.changeRate >= 0 ? "+" : ""}${item.changeRate.toFixed(1)}%`}
+              </small>
+            )}
+          </div>
         </div>
       ))}
     </div>

@@ -51,7 +51,7 @@ export default function CommonExcelUpload({
             />
 
             <button
-                className="btn btn-success"
+                className="btn btn-upload"
                 onClick={upload}
                 disabled={loading}
             >

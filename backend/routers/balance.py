@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from database import get_conn
 from sql.balance_sql import SELECT_BALANCE
+from sql.stock_price_sql import CREATE_STOCK_MARKET_PRICE
 
 router = APIRouter()
 
@@ -16,6 +17,9 @@ def get_balance():
     cur = conn.cursor()
 
     try:
+
+        cur.execute(CREATE_STOCK_MARKET_PRICE)
+        conn.commit()
 
         cur.execute(
             SELECT_BALANCE

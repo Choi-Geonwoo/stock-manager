@@ -44,6 +44,10 @@ class StockCreate(BaseModel):
     useyn: str
 
 
+class StockUpdate(StockCreate):
+    pass
+
+
 class StockResponse(BaseModel):
     stckinfo_no: str
     ntncd: str
@@ -65,6 +69,10 @@ class TradeCreate(BaseModel):
     byngyn: str
     stckcnt: str
     ntnnm: str
+
+
+class TradeUpdate(TradeCreate):
+    trade_no: str
 
 
 class TradeResponse(BaseModel):

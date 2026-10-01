@@ -3,7 +3,8 @@ export default function CommonSelect({
     value,
     onChange,
     options = [], // 1. 기본값 지정을 통해 options가 없을 때의 에러 방지
-    id            // 3. label과 select를 연결할 id 추가 (선택사항)
+    id,           // 3. label과 select를 연결할 id 추가 (선택사항)
+    showPlaceholder = true
 }) {
     // 내부적으로 사용할 고유 id 생성 (id가 없을 때를 대비)
     const selectId = id || `select-${label || 'common'}`;
@@ -24,7 +25,7 @@ export default function CommonSelect({
                     value={value}
                     onChange={onChange}
                 >
-                    <option value="">선택</option>
+                    {showPlaceholder && <option value="">선택</option>}
 
                     {/* options?.map 형태로 한 번 더 안전장치 마련 */}
                     {options?.map((opt, index) => (

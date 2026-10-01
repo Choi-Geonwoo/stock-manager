@@ -84,6 +84,17 @@
     font-size:1.05rem;
 }
 
+.country-amount-item > div {
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.amount-change-rate {
+    color:#6b7280;
+    white-space:nowrap;
+}
+
 .recent-row{
     display:flex;
     justify-content:space-between;

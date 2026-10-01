@@ -6,7 +6,7 @@ export default function CommonExcelDownloadButton({
     fileName,
     sheetName = "Sheet1",
     buttonText = "엑셀 다운로드",
-    className = "btn btn-success",
+    className = "btn btn-download",
     disabled = false,
     onBeforeDownload,
     onAfterDownload,

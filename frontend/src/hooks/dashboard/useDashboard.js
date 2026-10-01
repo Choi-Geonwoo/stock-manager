@@ -41,6 +41,14 @@ const getChartCountry = (countryName) => {
   return null;
 };
 
+const getChangeRate = (current, previous) => {
+  if (previous === 0) return current > 0 ? null : 0;
+  return ((current - previous) / previous) * 100;
+};
+
+const isKoreanListedStockName = (stockName) =>
+  /^(TIGER|KODEX|ACE|PLUS)\b/.test(String(stockName || ""));
+
 export function useDashboard() {
   const [monthlyData, setMonthlyData] = useState([]);
   const [monthlyCumulativeData, setMonthlyCumulativeData] = useState([]);
@@ -59,6 +67,7 @@ export function useDashboard() {
   const [dashboardSummary, setDashboardSummary] = useState({
     totalInvestment: { krw: 0, usd: 0 },
     annualDividendByNation: [],
+    dividendCagrByNation: [],
     averageMonthlyDividendByNation: [],
     dividendChangeRate: null,
     dividendPaymentCount: 0,
@@ -95,6 +104,7 @@ export function useDashboard() {
           stockMapByTicker[stock.stcktea] = {
             ntncd: stock.ntncd,
             ntnnm: stock.ntnnm || "",
+            useyn: stock.useyn || "Y",
           };
         }
       });
@@ -112,6 +122,7 @@ export function useDashboard() {
       const stockTotals = {};
       const totalByNation = {};
       const annualByNation = {};
+      const annualByYearNation = {};
       const monthlyByNation = {};
       const countryByMonth = {};
       const countryStockTotals = {};
@@ -121,7 +132,16 @@ export function useDashboard() {
       previousMonthDate.setUTCMonth(previousMonthDate.getUTCMonth() - 1);
       const previousMonthKey = previousMonthDate.toISOString().slice(0, 7);
 
-      dividendRows.forEach((row) => {
+      const activeDividendRows = dividendRows.filter((row) => {
+        const stockInfo = stockMapByTicker[row.stcktea];
+        return (
+          String(row.delyn || "N").toUpperCase() === "N"
+          && stockInfo
+          && String(stockInfo.useyn || "Y").toUpperCase() === "Y"
+        );
+      });
+
+      activeDividendRows.forEach((row) => {
         const amount = Number(row.dlngamt || 0);
         const ticker = row.stcktea || "";
         const month = getDividendMonthKey(row.dlngymd);
@@ -135,6 +155,13 @@ export function useDashboard() {
         }
 
         totalByNation[resolvedNationName] = (totalByNation[resolvedNationName] || 0) + amount;
+
+        const year = String(row.dlngymd || "").replace(/[^0-9]/g, "").slice(0, 4);
+        if (year) {
+          annualByYearNation[resolvedNationName] ||= {};
+          annualByYearNation[resolvedNationName][year] =
+            (annualByYearNation[resolvedNationName][year] || 0) + Number(row.dvdnd || 0);
+        }
 
         if (month) {
           monthly[month] = (monthly[month] || 0) + amount;
@@ -185,14 +212,16 @@ export function useDashboard() {
         .filter(([, value]) => value > 0)
         .map(([key, value]) => {
           const [country, stockName] = key.split("::");
+          const displayCountry = isKoreanListedStockName(stockName) ? "한국" : country;
           return {
             name: stockName,
-            country,
-            korea: country === "한국" ? value : 0,
-            usa: country === "미국" ? value : 0,
+            country: displayCountry,
+            korea: displayCountry === "한국" ? value : null,
+            usa: displayCountry === "미국" ? value : null,
           };
         })
-        .sort((a, b) => (b.korea + b.usa) - (a.korea + a.usa));
+        .sort((a, b) => (a.country === "한국" ? 0 : 1) - (b.country === "한국" ? 0 : 1)
+          || a.name.localeCompare(b.name, "ko"));
 
       const runningTotals = {};
       const nextMonthlyCountryDividendData = Object.keys(countryByMonth)
@@ -227,6 +256,7 @@ export function useDashboard() {
       );
 
       const monthlyInvestmentMap = {};
+      const monthlyInvestmentByNation = {};
       tradeRows.forEach((row) => {
         const monthKey = getDividendMonthKey(row.dlngymd);
         const amount = Number(row.dlngamt || 0);
@@ -243,6 +273,11 @@ export function useDashboard() {
         }
 
         monthlyInvestmentMap[monthKey][bucket] += amount;
+        if (!monthlyInvestmentByNation[nationName]) {
+          monthlyInvestmentByNation[nationName] = {};
+        }
+        monthlyInvestmentByNation[nationName][monthKey] =
+          (monthlyInvestmentByNation[nationName][monthKey] || 0) + amount;
       });
 
       const allMonthlyInvestmentData = Object.keys(monthlyInvestmentMap)
@@ -278,7 +313,7 @@ export function useDashboard() {
 
       const currentMonthDividend = monthly[currentMonthKey] || 0;
       const previousMonthDividend = monthly[previousMonthKey] || 0;
-      const currentYearDividendRows = dividendRows.filter((row) =>
+      const currentYearDividendRows = activeDividendRows.filter((row) =>
         getDividendMonthKey(row.dlngymd).startsWith(currentYear)
       );
       const currentYearDividendTotal = currentYearDividendRows.reduce(
@@ -288,21 +323,50 @@ export function useDashboard() {
       const dividendChangeRate = previousMonthDividend === 0
         ? (currentMonthDividend > 0 ? null : 0)
         : ((currentMonthDividend - previousMonthDividend) / previousMonthDividend) * 100;
+      const dividendChangeByNation = Object.fromEntries(
+        Object.entries(monthlyByNation).map(([country, months]) => [
+          country,
+          getChangeRate(months[currentMonthKey] || 0, months[previousMonthKey] || 0),
+        ])
+      );
+      const investmentChangeByNation = Object.fromEntries(
+        Object.entries(monthlyInvestmentByNation).map(([country, months]) => [
+          country,
+          getChangeRate(months[currentMonthKey] || 0, months[previousMonthKey] || 0),
+        ])
+      );
+      const dividendCagrByNation = Object.entries(annualByYearNation)
+        .map(([country, yearlyTotals]) => {
+          const years = Object.keys(yearlyTotals)
+            .filter((year) => yearlyTotals[year] > 0)
+            .sort();
+          const firstYear = years[0];
+          const lastYear = years[years.length - 1];
+          const yearSpan = Number(lastYear) - Number(firstYear);
+
+          if (!firstYear || !lastYear || yearSpan <= 0) {
+            return { country, rate: null };
+          }
+
+          return {
+            country,
+            rate: (Math.pow(yearlyTotals[lastYear] / yearlyTotals[firstYear], 1 / yearSpan) - 1) * 100,
+          };
+        })
+        .filter(({ rate }) => rate === null || Number.isFinite(rate));
 
       setDashboardSummary({
         totalInvestment,
+        investmentChangeByNation,
         annualDividendByNation: Object.entries(annualByNation)
           .filter(([, amount]) => amount > 0)
           .map(([country, amount]) => ({ country, amount })),
-        averageMonthlyDividendByNation: Object.entries(monthlyByNation)
-          .map(([country, months]) => {
-            const values = Object.values(months);
-            const total = values.reduce((sum, value) => sum + value, 0);
-            return {
-              country,
-              amount: values.length ? total / values.length : 0,
-            };
-          })
+        dividendCagrByNation,
+        averageMonthlyDividendByNation: Object.entries(annualByNation)
+          .map(([country, amount]) => ({
+            country,
+            amount: currentMonthNumber ? amount / currentMonthNumber : 0,
+          }))
           .filter(({ amount }) => amount > 0),
         dividendChangeRate,
         dividendPaymentCount: currentYearDividendRows.length,
@@ -320,7 +384,11 @@ export function useDashboard() {
       setTotalDividendByNation(
         Object.entries(totalByNation)
           .filter(([, value]) => value > 0)
-          .map(([country, value]) => ({ country, amount: value }))
+          .map(([country, value]) => ({
+            country,
+            amount: value,
+            changeRate: dividendChangeByNation[country],
+          }))
       );
 
       setStockData(
@@ -339,7 +407,7 @@ export function useDashboard() {
 
       const monthTotalByNation = {};
 
-      dividendRows.forEach((row) => {
+      activeDividendRows.forEach((row) => {
         const dividendMonthKey = getDividendMonthKey(row.dlngymd);
         if (!dividendMonthKey || dividendMonthKey !== currentMonthKey) {
           return;
@@ -362,7 +430,10 @@ export function useDashboard() {
       setThisMonthByNation(
         Object.entries(monthTotalByNation)
           .filter(([, amount]) => amount > 0)
-          .map(([country, amount]) => ({ country, amount }))
+          .map(([country, amount]) => ({
+            country,
+            amount,
+          }))
       );
     } catch (err) {
       console.error(err);

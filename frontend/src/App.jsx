@@ -10,6 +10,7 @@ import DashboardPage from "./pages/Dashboard/DashboardPage";
 import BankPage from "./pages/Bank/BankPage";
 import NationPage from "./pages/Nation/NationPage";
 import StockPage from "./pages/Stock/StockPage";
+import StockPricePage from "./pages/StockPrice/StockPricePage";
 import TradePage from "./pages/Trade/TradePage";
 import DividendPage from "./pages/Dividend/DividendPage";
 import CalendarPage from "./pages/Calendar/CalendarPage";
@@ -51,6 +52,11 @@ export default function App() {
                         <Route
                             path="/stock"
                             element={<StockPage />}
+                        />
+
+                        <Route
+                            path="/stock-price"
+                            element={<StockPricePage />}
                         />
 
                         <Route

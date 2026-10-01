@@ -22,6 +22,8 @@ SELECT_TRADES = """
 SELECT /*SELECT_TRADES*/
     t.stckdlngdsctn_no AS trade_no,
     t.dlngymd,
+    t.bncd,
+    t.stcktea,
     b.bnnm,
     s.stcknm,
     t.dlngamt,
@@ -52,6 +54,8 @@ SELECT_SEARCH="""
         SELECT /*SELECT_SEARCH*/
             t.stckdlngdsctn_no AS trade_no,
             t.dlngymd,
+            t.bncd,
+            t.stcktea,
             b.bnnm,
             s.stcknm,
             t.dlngamt,
@@ -73,6 +77,27 @@ COUNT_TOTAL_TRADES = """
 SELECT COUNT(*) 
 FROM stckdlngdsctn 
 WHERE delyn='N'
+"""
+
+UPDATE_TRADE = """
+UPDATE stckdlngdsctn
+SET dlngymd=%s,
+        bncd=%s,
+        stcktea=%s,
+        dlngamt=%s,
+        clsf=%s,
+        byngyn=%s,
+        stckcnt=%s
+WHERE stckdlngdsctn_no=%s
+    AND delyn='N'
+"""
+
+SELECT_ACTIVE_TRADE = """
+SELECT 1
+FROM stckdlngdsctn
+WHERE stckdlngdsctn_no=%s
+    AND delyn='N'
+LIMIT 1
 """
 
 DELETE_TRADE = """
