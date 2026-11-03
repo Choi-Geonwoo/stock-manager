@@ -1,5 +1,10 @@
+/**
+ * 엑셀 파일의 업로드·다운로드 인터페이스를 제공한다.
+ */
+
 import downloadExcelData from "./downloadExcelData";
 
+/** 공통 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function CommonExcelDownloadButton({
     rows,
     headers,
@@ -12,6 +17,7 @@ export default function CommonExcelDownloadButton({
     onAfterDownload,
     fetchRows,
 }) {
+    /** 공통 화면의 사용자 동작을 처리한다. */
     const handleDownload = async () => {
         if (disabled) {
             return;

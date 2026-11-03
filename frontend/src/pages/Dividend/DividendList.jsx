@@ -1,9 +1,14 @@
+/**
+ * 배당 내역 목록과 행 작업을 제공한다.
+ */
+
 import { CommonExcelDownloadButton } from "../../components";
 import CommonTable from "../../components/CommonTable";
 import DividendSaveModal from "./DividendSaveModal";
 import DividendDetailModal from "./DividendDetailModal";
 import CommonPagination from "../../components/CommonPagination";
 
+/** 배당 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function DividendList({
     openSave,
     setOpenSave,
@@ -40,6 +45,7 @@ export default function DividendList({
 
     // 💡 2. 행 클릭 시 팝업창 강제 오픈 및 데이터 완벽 분해 세팅
     // 💡 2. 행 클릭 시 팝업창 강제 오픈 및 데이터 완벽 분해 세팅 (백엔드 SQL 오염 우회 버전)
+    /** 배당 화면의 사용자 동작을 처리한다. */
     const handleRowClick = (row) => {
         if (!row) return;
 

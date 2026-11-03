@@ -1,27 +1,22 @@
-import React from "react";
-
+/**
+ * 페이지 정보로 10개 단위 페이지 탐색 컨트롤을 렌더링한다.
+ * @param {{page: number, total: number, pageSize: number, onChange: (page: number) => void}} props
+ */
 export default function CommonPagination({ page, total, pageSize, onChange }) {
-    // 1. 총 페이지 수 계산
     if (!total || !pageSize || pageSize <= 0) return null;
 
     const totalPages = Math.ceil(total / pageSize);
 
-    // 데이터가 없으면 페이징 바를 표시하지 않음
     if (total <= 0) return null;
 
-    // 🔥 [핵심 추가] 한 화면에 보여줄 페이지 버튼 개수 제한
+    // 페이지 번호를 묶어 한 번에 표시되는 버튼 수를 제한한다.
     const pageBlockSize = 10; 
 
-    // 2. 현재 페이지가 속한 '블록'의 시작 번호와 끝 번호 계산
-    // 예: page가 1~10이면 currentBlock은 0 -> startPage는 1, endPage는 10
-    //     page가 11~20이면 currentBlock은 1 -> startPage는 11, endPage는 20
     const currentBlock = Math.floor((page - 1) / pageBlockSize);
     const startPage = currentBlock * pageBlockSize + 1;
     
-    // 끝 페이지가 전체 페이지 수보다 커지지 않도록 방어 처리
     const endPage = Math.min(startPage + pageBlockSize - 1, totalPages);
 
-    // 3. 현재 블록에 표시할 숫자 배열 생성 (ex: [1, 2, 3, ..., 10]) - Array.from 사용
     const pageNumbers = Array.from({ length: endPage - startPage + 1 }, (_, i) => startPage + i);
 
     return (
@@ -35,7 +30,6 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
                 marginTop: "20px" 
             }}
         >
-            {/* [처음] 버튼: 첫 페이지로 점프 (현재 1페이지면 비활성화) */}
             <button 
                 className="btn btn-page"
                 disabled={page === 1}
@@ -45,7 +39,6 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
                 &lt;&lt; 처음
             </button>
 
-            {/* [이전] 버튼: 현재 블록의 이전 블록 끝 페이지로 이동 (예: 11페이지에서 누르면 10페이지로) */}
             <button 
                 className="btn btn-page"
                 disabled={startPage === 1}
@@ -55,7 +48,6 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
                 &lt; 이전
             </button>
 
-            {/* 숫자 버튼 영역: 계산된 10개의 숫자만 반복문(map)으로 출력 */}
             {pageNumbers.map((p) => (
                 <button
                     key={p}
@@ -72,7 +64,6 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
                 </button>
             ))}
 
-            {/* [다음] 버튼: 다음 블록의 첫 페이지로 이동 (예: 10페이지에서 누르면 11페이지로) */}
             <button 
                 className="btn btn-page"
                 disabled={endPage === totalPages}
@@ -82,7 +73,6 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
                 다음 &gt;
             </button>
 
-            {/* [끝] 버튼: 맨 마지막 페이지로 점프 (현재 마지막 페이지면 비활성화) */}
             <button 
                 className="btn btn-page"
                 disabled={page === totalPages}

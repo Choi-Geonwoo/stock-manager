@@ -1,3 +1,7 @@
+/**
+ * 배당 상세 정보 수정 모달을 제공한다.
+ */
+
 import React, { useState, useEffect } from "react";
 import {
   CrudButtons,
@@ -10,6 +14,7 @@ import CommonModal from "../../components/CommonModal";
 import { formatCurrency } from "../../utils/comUtils";
 import { useImageUpload } from "../../hooks/dividend/useImageUpload";
 
+/** 배당 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function DividendDetailModal({
     open,
     onClose,
@@ -62,6 +67,7 @@ export default function DividendDetailModal({
     if (!open || !localDetail) return null;
 
     // 💡 내부 값 변경 핸들러 (부모 changeDetail 함수가 고장 났을 때를 대비한 2중 안전장치)
+    /** 배당 화면의 사용자 동작을 처리한다. */
     const handleLocalChange = (key, value) => {
         setLocalDetail(prev => ({
             ...prev,

@@ -1,3 +1,7 @@
+/**
+ * Nation 화면의 데이터 흐름과 사용자 동작을 연결한다.
+ */
+
 import { useEffect, useState } from "react";
 import {
     CrudButtons,
@@ -8,6 +12,7 @@ import {
 } from "../../components";
 import { nationService } from "../../api/nation/nationApi";
 
+/** 국가 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function NationPage() {
     const [nations, setNations] = useState([]);
     const [openExcelUpload, setOpenExcelUpload] = useState(false);
@@ -22,6 +27,7 @@ export default function NationPage() {
     });
 
     // 1. 국가 목록 조회 (try-catch 예외 처리 추가)
+    /** 국가 데이터를 조회하거나 불러온다. */
     const loadNations = async () => {
         try {
             const res = await nationService.getNations();
@@ -42,6 +48,7 @@ export default function NationPage() {
     }, []);
 
     // 2. 국가 검색 함수 구현
+    /** 현재 조건으로 국가 데이터를 검색한다. */
     const search = async () => {
         try {
             // API 스펙에 따라 검색 조건(필드)이 필요하다면 추가 파라미터로 전달하세요.
@@ -58,6 +65,7 @@ export default function NationPage() {
     };
 
     // 3. 국가 정보 저장
+    /** 입력값을 확인하고 국가 데이터를 등록한다. */
     const save = async () => {
         if (!form.ntncd.trim()) {
             alert("국가코드를 입력하세요.");
@@ -85,6 +93,7 @@ export default function NationPage() {
     };
 
     // 4. 국가 정보 삭제
+    /** 식별한 국가 데이터를 삭제한다. */
     const remove = async (id) => {
         const ok = confirm(`[${id}] 삭제하시겠습니까?`);
         if (!ok) return;
@@ -100,6 +109,7 @@ export default function NationPage() {
     };
 
     // 5. 등록 폼 입력값 초기화
+    /** 국가 입력 또는 검색 상태를 초기화한다. */
     const resetForm = () => {
         setForm({
             ntncd: "",
@@ -117,6 +127,7 @@ export default function NationPage() {
             key: "useyn", 
             label: "사용여부",
             // 💡 공통 테이블에 수정한 구조를 이용해 국가 페이지 입맛에 맞게 가공 처리!
+            /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
             render: (value) => (value === "Y" ? "사용" : "미사용") 
         }
     ];

@@ -1,3 +1,5 @@
+"""국가 기능에서 사용하는 SQL 문장을 정의한다."""
+
 INSERT_NATION = """
 INSERT INTO ntninfo
 (ntninfo_no, ntncd, ntnnm, useyn, delyn)

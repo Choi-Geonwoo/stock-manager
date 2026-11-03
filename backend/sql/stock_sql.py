@@ -1,3 +1,5 @@
+"""주식 기능에서 사용하는 SQL 문장을 정의한다."""
+
 INSERT_STOCK = """
 INSERT INTO stckinfo
 (stckinfo_no, ntncd, stcktea, stcknm, alctn, useyn, delyn)
@@ -35,7 +37,6 @@ LIMIT %s
 OFFSET %s
 """
 
-# 🛠️ [추가] 페이징 네이션 버튼 계산을 위한 조건에 맞는 전체 데이터 개수 조회 쿼리
 COUNT_TOTAL_STOCKS = """
 SELECT COUNT(*) 
 FROM stckinfo 

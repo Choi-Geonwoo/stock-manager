@@ -1,5 +1,10 @@
+/**
+ * 엑셀 파일의 업로드·다운로드 인터페이스를 제공한다.
+ */
+
 import * as XLSX from "xlsx";
 
+/** 공통 파일 작업을 처리한다. */
 export default function downloadExcelData({ rows, headers, fileName, sheetName = "Sheet1" }) {
     if (!Array.isArray(rows) || rows.length === 0) {
         return false;

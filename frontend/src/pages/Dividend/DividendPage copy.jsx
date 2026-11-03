@@ -1,3 +1,7 @@
+/**
+ * Dividend 화면의 데이터 흐름과 사용자 동작을 연결한다.
+ */
+
 import { useEffect, useState } from "react";
 import { CommonSelect } from "../components";
 import { dividendsService } from "../../api/dividend/dividendApi";
@@ -8,6 +12,7 @@ import { stockService } from "../../api/stock/stockApi";
 import DividendList from "./DividendList";
 import DividendChart from "./DividendChart";
 
+/** 배당 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function DividendPage() {
     const emptyForm = {
         alctndlngdsctn_no: "",
@@ -43,12 +48,15 @@ export default function DividendPage() {
     const [searchBank, setSearchBank] = useState("");
     const [searchStock, setSearchStock] = useState("");
 
+    /** 배당 기능의 change form 동작을 처리한다. */
     const changeForm = (key, value) =>
         setForm(prev => ({ ...prev, [key]: value }));
 
+    /** 배당 기능의 change detail 동작을 처리한다. */
     const changeDetail = (key, value) =>
         setDetail(prev => ({ ...(prev || {}), [key]: value }));
 
+    /** 배당 입력 또는 검색 상태를 초기화한다. */
     const resetForm = () => {
         setForm(emptyForm);
         setFile(null);
@@ -56,6 +64,7 @@ export default function DividendPage() {
     };
 
     // 🛠️ 2차원 배열 데이터 형식 파싱 및 매핑 방어 코드 적용
+    /** 배당 기록을 차트에 사용할 데이터 구조로 변환한다. */
     const buildChartData = (rows) => {
         const monthly = {};
         const stock = {};
@@ -94,6 +103,7 @@ export default function DividendPage() {
         );
     };
 
+    /** 배당 데이터를 조회하거나 불러온다. */
     const loadDividends = async () => {
         try {
             const res = await dividendsService.getDividends();
@@ -106,11 +116,13 @@ export default function DividendPage() {
         }
     };
 
+    /** 배당 데이터를 조회하거나 불러온다. */
     const loadBanks = async () => {
         const res = await bankService.getBanks();
         if (Array.isArray(res.data)) setBanks(res.data);
     };
 
+    /** 배당 데이터를 조회하거나 불러온다. */
     const loadStocks = async () => {
         const res = await stockService.getStocks();
         if (Array.isArray(res.data?.data)) {
@@ -131,6 +143,7 @@ export default function DividendPage() {
         }
     }, [stocks]);
 
+    /** 입력값을 확인하고 배당 데이터를 등록한다. */
     const save = async () => {
         try {
             let uploadedFileName = null;
@@ -172,6 +185,7 @@ export default function DividendPage() {
         }
     };
 
+    /** 선택한 배당 데이터를 수정한다. */
     const update = async () => {
         try {
             // 기본값은 기존에 가지고 있던 파일명
@@ -222,6 +236,7 @@ export default function DividendPage() {
         }
     };
 
+    /** 식별한 배당 데이터를 삭제한다. */
     const remove = async (id) => {
         try {
             if (!confirm(`[${id}] 삭제하시겠습니까?`)) return;
@@ -239,6 +254,7 @@ export default function DividendPage() {
         }
     };
 
+    /** 현재 조건으로 배당 데이터를 검색한다. */
     const search = async () => {
         try {
             const res = await dividendsService.searchDividends(searchYear, searchMonth, searchBank, searchStock);

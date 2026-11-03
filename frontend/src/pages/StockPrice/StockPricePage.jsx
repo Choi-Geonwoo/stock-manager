@@ -1,9 +1,14 @@
+/**
+ * StockPrice 화면의 데이터 흐름과 사용자 동작을 연결한다.
+ */
+
 import { useEffect, useState } from "react";
 import { stockPriceService } from "../../api/stock-price/stockPriceApi";
 import { nationService } from "../../api/nation/nationApi";
 import { CommonExcelDownloadButton, CommonPagination } from "../../components";
 import { formatCurrency, getTodayDateString } from "../../utils/comUtils";
 
+/** 시세 조회 시각을 화면 표시 형식으로 변환한다. */
 const formatFetchedAt = (value) => {
   if (!value) return "-";
   const text = String(value).replace("T", " ");
@@ -13,6 +18,7 @@ const formatFetchedAt = (value) => {
   return hour && seconds ? `${date} ${hour}:${seconds}` : text;
 };
 
+/** 주가 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function StockPricePage() {
   const [prices, setPrices] = useState([]);
   const [page, setPage] = useState(1);
@@ -27,7 +33,11 @@ export default function StockPricePage() {
   });
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [loading, setLoading] = useState(false);
+  const [exchangeRate, setExchangeRate] = useState(null);
+  const [exchangeRateLoading, setExchangeRateLoading] = useState(false);
+  const [exchangeRateError, setExchangeRateError] = useState("");
 
+  /** 주가 데이터를 조회하거나 불러온다. */
   const loadPrices = async (currentPage = 1, searchFilters = appliedFilters) => {
     try {
       const response = await stockPriceService.getPrices(currentPage, pageSize, searchFilters);
@@ -40,13 +50,68 @@ export default function StockPricePage() {
     }
   };
 
+  const loadLatestExchangeRate = async () => {
+    try {
+      const response = await stockPriceService.getLatestExchangeRate();
+      const rate = response.data?.rate;
+      setExchangeRate(rate == null ? null : Number(rate));
+      setExchangeRateError("");
+    } catch (error) {
+      console.error(error);
+      setExchangeRateError("환율 정보를 불러오지 못했습니다.");
+    }
+  };
+
   useEffect(() => {
-    loadPrices();
+    let isMounted = true;
+
+    stockPriceService.getPrices(1, 10, {
+      start_date: "",
+      end_date: getTodayDateString(),
+      ntncd: "",
+      stcknm: "",
+    })
+      .then((response) => {
+        if (!isMounted) return;
+        setPrices(Array.isArray(response.data?.data) ? response.data.data : []);
+        setTotal(Number(response.data?.total || 0));
+        setPage(Number(response.data?.page || 1));
+      })
+      .catch((error) => {
+        if (!isMounted) return;
+        console.error(error);
+        alert("주가 이력 조회에 실패했습니다.");
+      });
+
+    stockPriceService.getLatestExchangeRate()
+      .then((response) => {
+        if (!isMounted) return;
+        const rate = response.data?.rate;
+        setExchangeRate(rate == null ? null : Number(rate));
+        setExchangeRateError("");
+      })
+      .catch((error) => {
+        if (!isMounted) return;
+        console.error(error);
+        setExchangeRateError("환율 정보를 불러오지 못했습니다.");
+      });
+
     nationService.getNations()
-      .then((response) => setNations(Array.isArray(response.data) ? response.data : []))
-      .catch((error) => console.error(error));
+      .then((response) => {
+        if (isMounted) {
+          setNations(Array.isArray(response.data) ? response.data : []);
+        }
+      })
+      .catch((error) => {
+        if (isMounted) console.error(error);
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
+  /** 현재 조건으로 주가 데이터를 검색한다. */
   const handleSearch = () => {
     if (filters.start_date && filters.end_date && filters.start_date > filters.end_date) {
       alert("시작일은 종료일보다 늦을 수 없습니다.");
@@ -56,6 +121,7 @@ export default function StockPricePage() {
     loadPrices(1, filters);
   };
 
+  /** 주가 화면의 사용자 동작을 처리한다. */
   const handleReset = () => {
     const initialFilters = {
       start_date: "",
@@ -68,6 +134,7 @@ export default function StockPricePage() {
     loadPrices(1, initialFilters);
   };
 
+  /** 주가 기능의 sync prices 동작을 처리한다. */
   const syncPrices = async () => {
     setLoading(true);
     try {
@@ -76,12 +143,30 @@ export default function StockPricePage() {
         throw new Error(response.data?.message || "주가 갱신 실패");
       }
       await loadPrices(page, appliedFilters);
+      await loadLatestExchangeRate();
       alert(response.data.message);
     } catch (error) {
       console.error(error);
       alert(error.response?.data?.message || error.message || "주가 갱신에 실패했습니다.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const syncExchangeRate = async () => {
+    setExchangeRateLoading(true);
+    try {
+      const response = await stockPriceService.syncExchangeRate();
+      if (response.data?.result !== "success") {
+        throw new Error(response.data?.message || "환율 갱신 실패");
+      }
+      await loadLatestExchangeRate();
+      alert(response.data.message);
+    } catch (error) {
+      console.error(error);
+      alert(error.response?.data?.message || error.message || "환율 갱신에 실패했습니다.");
+    } finally {
+      setExchangeRateLoading(false);
     }
   };
 
@@ -93,6 +178,7 @@ export default function StockPricePage() {
     { key: "previousClose", label: "전일 종가" },
   ];
 
+  /** 주가 데이터를 조회하거나 불러온다. */
   const fetchAllPricesForExport = async () => {
     const exportSize = 100;
     const firstResponse = await stockPriceService.getPrices(1, exportSize, appliedFilters);
@@ -119,6 +205,30 @@ export default function StockPricePage() {
   return (
     <div className="admin-page-layout">
       <h2>주가 조회</h2>
+
+      <div className="m3-card table-header-panel">
+        <div>
+          <h3>USD/KRW 환율</h3>
+          <div>
+            {exchangeRateError
+              ? exchangeRateError
+              : exchangeRate == null
+                ? "저장된 환율 정보가 없습니다."
+                : `${exchangeRate.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}원`}
+          </div>
+        </div>
+        <button
+          className="btn btn-refresh"
+          type="button"
+          onClick={syncExchangeRate}
+          disabled={exchangeRateLoading || loading}
+        >
+          {exchangeRateLoading ? "갱신 중..." : "환율 갱신"}
+        </button>
+      </div>
 
       <div className="m3-card search-section">
         <h3>주가 검색</h3>
@@ -187,7 +297,12 @@ export default function StockPricePage() {
               sheetName="주가이력"
               disabled={loading || total === 0}
             />
-            <button className="btn btn-refresh" type="button" onClick={syncPrices} disabled={loading}>
+            <button
+              className="btn btn-refresh"
+              type="button"
+              onClick={syncPrices}
+              disabled={loading || exchangeRateLoading}
+            >
               {loading ? "갱신 중..." : "주가 갱신"}
             </button>
           </div>

@@ -1,3 +1,5 @@
+"""주식 관련 HTTP 요청을 처리하는 API 라우트를 제공한다."""
+
 from datetime import datetime
 
 from fastapi import APIRouter
@@ -6,7 +8,14 @@ from schemas import StockCreate, StockUpdate
 from sql.stock_price_sql import CREATE_STOCK_MARKET_PRICE
 from utils.utils import clean_filter
 
-from sql.stock_sql import *
+from sql.stock_sql import (
+    COUNT_TOTAL_STOCKS,
+    DELETE_STOCK,
+    INSERT_STOCK,
+    RESET_STOCK,
+    SELECT_STOCKS,
+    UPDATE_STOCK,
+)
 
 router = APIRouter()
 
@@ -21,6 +30,7 @@ def get_stocks(
     stcknm: str = "",
     useyn: str = ""
 ):
+    """검색 조건과 페이지 정보를 받아 종목 목록을 조회한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -105,6 +115,7 @@ def get_stocks(
 def create_stock(
     data: StockCreate
 ):
+    """요청 데이터로 종목을 등록하고 티커는 대문자로 저장한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -151,6 +162,7 @@ def create_stock(
 
 @router.put("/stock/{id}")
 def update_stock(id: str, data: StockUpdate):
+    """id에 해당하는 종목 정보를 요청 데이터로 수정한다."""
     conn = get_conn()
     cur = conn.cursor()
 
@@ -182,6 +194,7 @@ def update_stock(id: str, data: StockUpdate):
 
 @router.delete("/stock/{id}")
 def delete_stock(id: str):
+    """id에 해당하는 종목을 논리 삭제해 기본 조회에서 제외한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -217,6 +230,7 @@ def delete_stock(id: str):
 
 @router.delete("/stock/reset")
 def reset_stock():
+    """주식 기준정보를 전체 삭제한다."""
 
     conn = get_conn()
     cur = conn.cursor()

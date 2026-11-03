@@ -52,21 +52,25 @@ REQUEST_TIMEOUT = 10
 # 1. 데이터 모델
 # =========================================================
 class Market(str, Enum):
+    """시장별 코드와 통화 설정을 표현한다."""
     KR = "kr"
     US = "us"
 
 
 @dataclass
 class Stock:
+    """조회 대상 종목의 시장과 티커 정보를 표현한다."""
     code: str
     name: str
     market: Market
 
     @property
     def currency(self) -> str:
+        """국가 코드에 맞는 통화 표기를 반환한다."""
         return "원" if self.market is Market.KR else "$"
 
     def format_price(self, price: float) -> str:
+        """가격을 통화별 표시 형식으로 변환한다."""
         return f"{price:,.0f}" if self.market is Market.KR else f"{price:,.2f}"
 
 
@@ -132,6 +136,7 @@ def init_db() -> None:
 
 
 def load_stock_list() -> List[Stock]:
+    """저장된 관심 종목 목록을 불러온다."""
     init_db()
     with sqlite3.connect(DB_PATH) as conn:
         rows = conn.execute(
@@ -151,6 +156,7 @@ def load_stock_list() -> List[Stock]:
 
 
 def save_stock_list(stocks: List[Stock]) -> None:
+    """관심 종목 목록을 파일에 저장한다."""
     init_db()
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("DELETE FROM stocks")
@@ -260,6 +266,7 @@ def save_send_history(
 
 
 def load_send_history(limit: int = 200):
+    """최근 알림 발송 이력을 불러온다."""
     init_db()
     with sqlite3.connect(DB_PATH) as conn:
         return conn.execute(
@@ -283,6 +290,7 @@ def load_send_history(limit: int = 200):
 
 
 def load_send_history_detail(history_id: int):
+    """선택한 발송 이력의 상세 내용을 불러온다."""
     init_db()
     with sqlite3.connect(DB_PATH) as conn:
         return conn.execute(
@@ -508,6 +516,7 @@ def cron_matches(dt: datetime, schedule: dict) -> bool:
 # 3. 네트워크/API
 # =========================================================
 def get_exchange_rate() -> float:
+    """기준 통화 간 최신 환율을 조회한다."""
     try:
         start = datetime.today() - timedelta(days=7)
         df = fdr.DataReader("USD/KRW", start)
@@ -524,6 +533,7 @@ def get_exchange_rate() -> float:
 def fetch_stock_prices(
     stock: Stock,
 ) -> Tuple[Optional[float], Optional[float]]:
+    """관심 종목의 현재가와 배당 정보를 조회한다."""
     try:
         start = datetime.today() - timedelta(days=10)
 
@@ -559,6 +569,7 @@ def send_telegram_message(
     chat_id: str,
     text: str,
 ) -> Tuple[bool, str]:
+    """지정한 텔레그램 대화방으로 메시지를 전송한다."""
     if not token or not chat_id:
         return False, "봇 토큰 또는 챗 ID가 설정되지 않았습니다."
 
@@ -587,7 +598,9 @@ def send_telegram_message(
 # 4. 텔레그램 설정
 # =========================================================
 class SettingsDialog(tk.Toplevel):
+    """알림과 계정 설정을 편집하는 대화상자."""
     def __init__(self, parent):
+        """설정 창의 입력 항목과 초기값을 구성한다."""
         super().__init__(parent)
         self.title("텔레그램 설정")
         self.geometry("520x285")
@@ -641,6 +654,7 @@ class SettingsDialog(tk.Toplevel):
         ).pack(side="right", padx=(0, 7))
 
     def _field(self, parent, label, variable, show=None):
+        """설정 항목에 사용할 라벨과 입력 위젯을 만든다."""
         row = tk.Frame(parent, bg="#FFFDF8")
         row.pack(fill="x", pady=4)
 
@@ -658,6 +672,7 @@ class SettingsDialog(tk.Toplevel):
         entry.pack(side="left", fill="x", expand=True)
 
     def on_save(self):
+        """검증한 설정값을 저장하고 창을 닫는다."""
         self.saved = True
         self.destroy()
 
@@ -695,6 +710,7 @@ class ScheduleDialog(tk.Toplevel):
         dividend_schedule_kr: dict,
         dividend_schedule_us: dict,
     ):
+        """예약 설정 창의 상태와 입력 위젯을 초기화한다."""
         super().__init__(parent)
         self.title("스케줄 설정")
         self.geometry("620x560")
@@ -791,6 +807,7 @@ class ScheduleDialog(tk.Toplevel):
         ).pack(side="right", padx=(0, 7))
 
     def _make_vars(self, schedule: dict):
+        """예약 설정값을 Tk 변수에 연결한다."""
         enabled_var = tk.BooleanVar(value=schedule.get("enabled", False))
         field_vars = {
             key: tk.StringVar(value=str(schedule.get(key, "*")))
@@ -799,6 +816,7 @@ class ScheduleDialog(tk.Toplevel):
         return enabled_var, field_vars
 
     def _build_schedule_section(self, parent, title, enabled_var, field_vars):
+        """예약 발송 시간 선택 영역을 구성한다."""
         section = tk.Frame(
             parent,
             bg="#FFFFFF",
@@ -848,6 +866,7 @@ class ScheduleDialog(tk.Toplevel):
             ).pack(anchor="w")
 
     def on_save(self):
+        """예약 설정을 검증해 저장한다."""
         try:
             price_kr = self._collect(self.price_kr_vars, self.price_kr_enabled_var)
             price_us = self._collect(self.price_us_vars, self.price_us_enabled_var)
@@ -869,6 +888,7 @@ class ScheduleDialog(tk.Toplevel):
         self.destroy()
 
     def _collect(self, field_vars, enabled_var) -> dict:
+        """화면의 예약 설정을 저장 가능한 딕셔너리로 수집한다."""
         result = {"enabled": enabled_var.get()}
         for key, var in field_vars.items():
             expr = var.get().strip() or "*"
@@ -883,6 +903,7 @@ class ScheduleDialog(tk.Toplevel):
 # 5. 메인 GUI
 # =========================================================
 class StockApp(tk.Tk):
+    """주가 조회와 배당 알림을 관리하는 데스크톱 앱."""
     COLUMNS = ("code", "name", "market", "price", "change", "pct", "updated")
 
     BG = "#F5F7FB"
@@ -896,6 +917,7 @@ class StockApp(tk.Tk):
     DANGER = "#D98282"
 
     def __init__(self):
+        """주가 앱의 데이터와 화면 상태를 초기화한다."""
         super().__init__()
 
         init_db()
@@ -955,9 +977,11 @@ class StockApp(tk.Tk):
     # 공통 헬퍼 (주가/배당 기능이 함께 사용)
     # -----------------------------------------------------
     def _set_busy(self, value: bool) -> None:
+        """조회 중 사용자 입력을 제한하고 진행 상태를 표시한다."""
         self.busy = value
 
     def _get_telegram_credentials(self) -> Tuple[str, str]:
+        """저장된 텔레그램 인증 정보를 반환한다."""
         return os.getenv("TELEGRAM_BOT_TOKEN", ""), os.getenv("TELEGRAM_CHAT_ID", "")
 
     def _get_stock_tuples(
@@ -975,6 +999,7 @@ class StockApp(tk.Tk):
     # Style
     # -----------------------------------------------------
     def _setup_style(self):
+        """앱에서 사용하는 Tk 위젯 스타일을 구성한다."""
         style = ttk.Style(self)
         style.theme_use("clam")
 
@@ -1058,6 +1083,7 @@ class StockApp(tk.Tk):
     # -----------------------------------------------------
     def _build_widgets(self):
         # Header
+        """앱의 탭과 주요 화면 위젯을 배치한다."""
         header = tk.Frame(self, bg=self.BG, padx=28, pady=22)
         header.pack(fill="x")
 
@@ -1184,6 +1210,7 @@ class StockApp(tk.Tk):
         self._build_stocks_tab(stocks_area)
 
     def _card(self, parent):
+        """내용 영역을 담는 스타일 카드 프레임을 만든다."""
         return tk.Frame(
             parent,
             bg=self.CARD,
@@ -1192,6 +1219,7 @@ class StockApp(tk.Tk):
         )
 
     def _build_stocks_tab(self, parent):
+        """관심 종목 관리 탭을 구성한다."""
         card = self._card(parent)
         card.pack(fill="both", expand=True, padx=2, pady=2)
 
@@ -1267,6 +1295,7 @@ class StockApp(tk.Tk):
     # Stock handling
     # -----------------------------------------------------
     def _reload_stock_table(self):
+        """저장된 종목 목록으로 표를 다시 채운다."""
         self.tree.delete(*self.tree.get_children())
 
         for stock in self.stocks:
@@ -1286,6 +1315,7 @@ class StockApp(tk.Tk):
             )
 
     def on_add_stock(self):
+        """입력한 종목을 검증해 관심 목록에 추가한다."""
         code = self.new_code_var.get().strip()
         name = self.new_name_var.get().strip()
         market = self.new_market_var.get().strip()
@@ -1314,6 +1344,7 @@ class StockApp(tk.Tk):
         self.status_var.set(f"{name} 종목이 등록되었습니다.")
 
     def on_delete_stock(self):
+        """선택한 종목을 관심 목록에서 제거한다."""
         sel = self.tree.selection()
         if not sel:
             messagebox.showinfo(
@@ -1342,6 +1373,7 @@ class StockApp(tk.Tk):
     # Settings
     # -----------------------------------------------------
     def on_open_settings(self):
+        """설정 대화상자를 열고 저장 결과를 반영한다."""
         dialog = SettingsDialog(self)
         self.wait_window(dialog)
 
@@ -1371,6 +1403,7 @@ class StockApp(tk.Tk):
     # Fetch / report
     # -----------------------------------------------------
     def on_manual_send(self):
+        """현재 시세와 배당 요약을 즉시 전송한다."""
         if self.busy:
             messagebox.showinfo(
                 "진행 중",
@@ -1387,6 +1420,7 @@ class StockApp(tk.Tk):
         ).start()
 
     def _fetch_worker(self, send_type: str, market: Optional[Market] = None):
+        """백그라운드에서 시세·배당 데이터를 조회한다."""
         try:
             exchange_rate = get_exchange_rate()
             results = []
@@ -1411,6 +1445,7 @@ class StockApp(tk.Tk):
         exchange_rate: float,
         results: List[Tuple[Stock, Optional[float], Optional[float]]],
     ):
+        """백그라운드 조회 결과를 화면과 상태에 반영한다."""
         self.exchange_rate = exchange_rate
         now = datetime.now(KST)
         now_str = now.strftime("%H:%M:%S")
@@ -1517,6 +1552,7 @@ class StockApp(tk.Tk):
     # Send / history
     # -----------------------------------------------------
     def _send_report(self, send_type: str, details: Optional[list] = None):
+        """조회 요약을 텔레그램으로 전송한다."""
         token = os.getenv("TELEGRAM_BOT_TOKEN", "")
         chat_id = os.getenv("TELEGRAM_CHAT_ID", "")
 
@@ -1571,6 +1607,7 @@ class StockApp(tk.Tk):
     # Queue / auto
     # -----------------------------------------------------
     def _poll_queue(self):
+        """백그라운드 작업 결과를 주기적으로 확인한다."""
         try:
             while True:
                 item = self.result_queue.get_nowait()
@@ -1624,7 +1661,9 @@ class StockApp(tk.Tk):
         self.after(200, self._poll_queue)
 
     def _schedule_summary_text(self) -> str:
+        """예약 발송 요약 문구를 구성한다."""
         def fmt(sched: dict) -> str:
+            """fmt 기능을 수행한다."""
             state = "사용" if sched.get("enabled") else "중지"
             return (
                 f"{state} · 초:{sched.get('sec', '*')} 분:{sched.get('minute', '*')} "
@@ -1639,6 +1678,7 @@ class StockApp(tk.Tk):
         return f"{price_text}   |   {self.dividend_feature.summary_text()}"
 
     def on_open_schedule(self):
+        """예약 설정 대화상자를 열고 저장된 설정을 반영한다."""
         dialog = ScheduleDialog(
             self,
             self.price_schedule_kr,
@@ -1741,6 +1781,7 @@ class StockApp(tk.Tk):
         self.scheduler_job = self.after(1000, self._tick_scheduler)
 
     def _on_close(self):
+        """앱 종료 전에 진행 중인 작업과 자원을 정리한다."""
         if self.scheduler_job is not None:
             self.after_cancel(self.scheduler_job)
             self.scheduler_job = None
@@ -1749,6 +1790,7 @@ class StockApp(tk.Tk):
 
 
 def main():
+    """주가 알림 앱을 실행하고 창을 표시한다."""
     init_db()
     app = StockApp()
     app.mainloop()

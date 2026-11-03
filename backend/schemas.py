@@ -1,42 +1,45 @@
+"""API 요청과 응답에 사용하는 데이터 스키마를 정의한다."""
+
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
-# ==========================
-# Bank
-# ==========================
+# 은행·증권
 class BankCreate(BaseModel):
+    """은행·증권 등록 요청에 사용하는 필드."""
     bncd: str
     bnnm: str
     useyn: str = "Y"
 
 
 class BankResponse(BaseModel):
+    """은행·증권 조회 응답에 포함되는 필드."""
     bninfr_no: str
     bncd: str
     bnnm: str
     useyn: str
 
 
-# ==========================
-# Nation
-# ==========================
+# 국가
 class NationCreate(BaseModel):
+    """국가 등록 요청에 사용하는 필드."""
     ntncd: str
     ntnnm: str
     useyn: str
 
 
 class NationResponse(BaseModel):
+    """국가 조회 응답에 포함되는 필드."""
     ntninfo_no: str
     ntncd: str
     ntnnm: str
     useyn: str
 
 
-# ==========================
-# Stock
-# ==========================
+# 주식
 class StockCreate(BaseModel):
+    """종목 등록 요청에 사용하는 필드."""
     ntncd: str
     stcktea: str
     stcknm: str
@@ -45,10 +48,12 @@ class StockCreate(BaseModel):
 
 
 class StockUpdate(StockCreate):
+    """종목 수정 요청에 사용하는 필드."""
     pass
 
 
 class StockResponse(BaseModel):
+    """종목 조회 응답에 포함되는 필드."""
     stckinfo_no: str
     ntncd: str
     stcktea: str
@@ -57,10 +62,9 @@ class StockResponse(BaseModel):
     useyn: str
 
 
-# ==========================
-# Trade
-# ==========================
+# 거래
 class TradeCreate(BaseModel):
+    """거래 내역 등록 요청에 사용하는 필드."""
     dlngymd: str
     bncd: str
     stcktea: str
@@ -72,10 +76,12 @@ class TradeCreate(BaseModel):
 
 
 class TradeUpdate(TradeCreate):
+    """거래 내역 수정 요청에 사용하는 필드."""
     trade_no: str
 
 
 class TradeResponse(BaseModel):
+    """거래 내역 조회 응답에 포함되는 필드."""
     trade_no: str
     dlngymd: str
 
@@ -92,11 +98,9 @@ class TradeResponse(BaseModel):
     ntnnm: str
 
 
-# ==========================
-# Dividend
-# ==========================
+# 배당
 class DividendCreate(BaseModel):
-    # alctndlngdsctn_no: str
+    """배당 내역 등록 요청에 사용하는 필드."""
     bncd: str
     stcktea: str
     dlngymd: str
@@ -106,6 +110,7 @@ class DividendCreate(BaseModel):
 
 
 class DividendResponse(BaseModel):
+    """배당 내역 조회 응답에 포함되는 필드."""
     alctndlngdsctn_no: str
 
     bncd: str
@@ -122,7 +127,9 @@ class DividendResponse(BaseModel):
     bnnm: str
     ntnnm: str
 
+
 class DividendUpdate(BaseModel):
+    """배당 내역 수정 요청에 사용하는 필드."""
     alctndlngdsctn_no: str
 
     bncd: str
@@ -133,3 +140,65 @@ class DividendUpdate(BaseModel):
     filenm: str = ""
     bnnm: str = ""
     ntnnm: str = ""
+
+
+# 항목/상품 카테고리
+class ItemCategoryCreate(BaseModel):
+    """항목/상품 카테고리 등록 요청에 사용하는 필드."""
+    cat_cd: str
+    cat_nm: str
+    useyn: str = "Y"
+
+
+class ItemCategoryUpdate(ItemCategoryCreate):
+    """항목/상품 카테고리 수정 요청에 사용하는 필드."""
+    pass
+
+
+class ItemCategoryResponse(BaseModel):
+    """항목/상품 카테고리 조회 응답에 포함되는 필드."""
+    itemCat_no: str
+    cat_cd: str
+    cat_nm: str
+    useyn: str
+    regday: datetime | None = None
+
+
+# 자산 입력 (사용자 기관별 입력)
+class UserInstitutionInputCreate(BaseModel):
+    """자산 입력 등록 요청에 사용하는 필드."""
+    user_id: str
+    bninfr_no: str
+    item_cat_no: str
+    input_value: str
+    reg_year: str = ""
+    base_date: str = ""
+    display_order: int = 0
+
+
+class UserInstitutionInputUpdate(BaseModel):
+    """자산 입력 수정 요청에 사용하는 필드."""
+    input_no: str
+    user_id: str
+    bninfr_no: str
+    item_cat_no: str
+    input_value: str
+    reg_year: str = ""
+    base_date: str = ""
+    display_order: int = 0
+
+
+class UserInstitutionInputResponse(BaseModel):
+    """자산 입력 조회 응답에 포함되는 필드."""
+    input_no: str
+    user_id: str
+    bninfr_no: str
+    bnnm: str
+    item_cat_no: str
+    category_name: str
+    input_value: str
+    reg_year: str
+    base_date: str
+    display_order: int
+    regday: str
+    mdfcnday: str

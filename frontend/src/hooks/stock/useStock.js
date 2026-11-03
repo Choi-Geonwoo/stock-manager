@@ -1,3 +1,7 @@
+/**
+ * 주식 화면의 상태와 사용자 동작을 관리한다.
+ */
+
 import { createElement, useEffect, useMemo, useState, useCallback } from "react";
 import { stockService } from "../../api/stock/stockApi";
 import { nationService } from "../../api/nation/nationApi";
@@ -12,6 +16,7 @@ const initialForm = {
   useyn: "Y",
 };
 
+/** 주식 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export function useStock() {
   const [stocks, setStocks] = useState([]);
   const [nations, setNations] = useState([]);
@@ -112,6 +117,7 @@ export function useStock() {
   // ===============================
   // 입력값 검증
   // ===============================
+  /** 주식 기능의 validate form 동작을 처리한다. */
   const validateForm = () => {
 
     if (!form.ntncd) {
@@ -135,6 +141,7 @@ export function useStock() {
   // ===============================
   // 저장
   // ===============================
+  /** 입력값을 확인하고 주식 데이터를 등록한다. */
   const save = async () => {
 
     if (!validateForm()) {
@@ -162,6 +169,7 @@ export function useStock() {
     }
   };
 
+  /** 선택한 주식 데이터를 수정한다. */
   const edit = (stock) => {
     setEditingId(stock.stckinfo_no);
     setForm({
@@ -173,6 +181,7 @@ export function useStock() {
     });
   };
 
+  /** 주식 입력 또는 검색 상태를 초기화한다. */
   const cancelEdit = () => {
     setEditingId(null);
     setForm(initialForm);
@@ -181,6 +190,7 @@ export function useStock() {
   // ===============================
   // 삭제
   // ===============================
+  /** 식별한 주식 데이터를 삭제한다. */
   const remove = async (id) => {
 
     if (
@@ -210,6 +220,7 @@ export function useStock() {
   // ===============================
   // 초기화
   // ===============================
+  /** 주식 입력 또는 검색 상태를 초기화한다. */
   const reset = async () => {
 
     try {
@@ -243,6 +254,7 @@ export function useStock() {
   // ===============================
   // 검색
   // ===============================
+  /** 현재 조건으로 주식 데이터를 검색한다. */
   const handleSearch = () => {
     loadStocks(1);
   };
@@ -284,6 +296,7 @@ export function useStock() {
       {
         key: "price",
         label: "현재가",
+        /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
         render: (value, row) =>
           value === null || value === undefined
             ? "미조회"
@@ -292,6 +305,7 @@ export function useStock() {
       {
         key: "change",
         label: "전일 대비",
+        /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
         render: (_value, row) => {
           if (row.price === null || row.price === undefined || row.previous_close === null || row.previous_close === undefined) {
             return "-";
@@ -324,6 +338,7 @@ export function useStock() {
       {
         key: "useyn",
         label: "사용여부",
+        /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
         render: (value) =>
           value === "Y"
             ? "사용"

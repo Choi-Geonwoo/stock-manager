@@ -1,3 +1,7 @@
+/**
+ * 배당 차트용 데이터 변환 기능을 제공한다.
+ */
+
 export const buildChartData = (rows, stocks) => {
   const monthly = {};
   const stock = {};

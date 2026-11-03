@@ -1,3 +1,7 @@
+/**
+ * Nation 화면의 사용자 인터페이스를 렌더링한다.
+ */
+
 import {
   CrudButtons,
   CommonInput,
@@ -5,6 +9,10 @@ import {
   CommonTable,
 } from "../../components";
 
+/**
+ * 국가 코드의 검색, 등록 및 목록 관리 화면을 렌더링한다.
+ * @param {object} props 국가 데이터와 검색·저장 핸들러
+ */
 export default function NationView({
   nations,
   searchNtncd,
@@ -26,7 +34,6 @@ export default function NationView({
     <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
       <h2>국가 관리</h2>
 
-      {/* 검색 영역 */}
       <div className="m3-card search-section" style={{ order: 2 }}>
         <h3>국가 검색</h3>
 
@@ -53,7 +60,6 @@ export default function NationView({
         </div>
       </div>
 
-      {/* 등록 영역 */}
       <div className="m3-card register-section" style={{ order: 1 }}>
         <h3>국가 등록</h3>
 
@@ -115,7 +121,6 @@ export default function NationView({
         </div>
       </div>
 
-      {/* 목록 영역 */}
       <div className="m3-card result-section" style={{ order: 3 }}>
         <div className="table-header-panel">
           <h3>국가 목록 (총 {nations.length}건)</h3>

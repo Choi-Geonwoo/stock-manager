@@ -1,3 +1,5 @@
+"""주가 기능에서 사용하는 SQL 문장을 정의한다."""
+
 CREATE_STOCK_MARKET_PRICE = """
 CREATE TABLE IF NOT EXISTS stock_market_price (
     stock_market_price_no TEXT PRIMARY KEY,
@@ -68,4 +70,56 @@ FROM stckinfo
 WHERE delyn = 'N'
     AND useyn = 'Y'
 ORDER BY stcktea
+"""
+
+CREATE_EXCHANGE_RATE = """
+CREATE TABLE IF NOT EXISTS exchange_rate (
+    exchange_rate_no TEXT PRIMARY KEY,
+    base_currency TEXT NOT NULL,
+    target_currency TEXT NOT NULL,
+    rate NUMERIC(20, 8) NOT NULL,
+    fetched_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+"""
+
+INSERT_EXCHANGE_RATE = """
+INSERT INTO exchange_rate
+(exchange_rate_no, base_currency, target_currency, rate, fetched_at)
+VALUES (%s, %s, %s, %s, %s)
+"""
+
+SELECT_LATEST_EXCHANGE_RATE = """
+SELECT rate, fetched_at
+FROM exchange_rate
+WHERE base_currency = %s
+    AND target_currency = %s
+ORDER BY fetched_at DESC
+LIMIT 1
+"""
+
+SELECT_EXCHANGE_RATE_HISTORY = """
+SELECT exchange_rate_no, base_currency, target_currency, rate, fetched_at
+FROM exchange_rate
+WHERE base_currency = %s
+    AND target_currency = %s
+    AND fetched_at >= COALESCE(NULLIF(%s, '')::date, '0001-01-01'::date)
+    AND fetched_at < COALESCE(
+        NULLIF(%s, '')::date + interval '1 day',
+        'infinity'::timestamp
+    )
+ORDER BY fetched_at DESC
+LIMIT %s
+OFFSET %s
+"""
+
+COUNT_EXCHANGE_RATE_HISTORY = """
+SELECT COUNT(*)
+FROM exchange_rate
+WHERE base_currency = %s
+    AND target_currency = %s
+    AND fetched_at >= COALESCE(NULLIF(%s, '')::date, '0001-01-01'::date)
+    AND fetched_at < COALESCE(
+        NULLIF(%s, '')::date + interval '1 day',
+        'infinity'::timestamp
+    )
 """

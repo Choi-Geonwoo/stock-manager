@@ -1,3 +1,5 @@
+"""잔고 관련 HTTP 요청을 처리하는 API 라우트를 제공한다."""
+
 from fastapi import APIRouter
 
 from database import get_conn
@@ -7,11 +9,9 @@ from sql.stock_price_sql import CREATE_STOCK_MARKET_PRICE
 router = APIRouter()
 
 
-# =========================================================
-# 보유 종목 조회
-# =========================================================
 @router.get("/balance")
 def get_balance():
+    """보유 종목별 매수·매도·배당 잔고를 조회한다."""
 
     conn = get_conn()
     cur = conn.cursor()

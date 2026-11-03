@@ -1,7 +1,12 @@
+/**
+ * 배당 조회·등록·수정 요청을 묶어 제공한다.
+ */
+
 import { bankService } from "../../api/bank/bankApi";
 import { stockService } from "../../api/stock/stockApi";
 import { dividendsService } from "../../api/dividend/dividendApi";
 
+/** API 응답에서 행 배열을 추출하고 잘못된 형식을 빈 목록으로 정규화한다. */
 const normalizeRows = (payload) => {
   if (Array.isArray(payload)) {
     return payload;
@@ -17,6 +22,7 @@ const normalizeRows = (payload) => {
 // =========================================
 // 은행 조회
 // =========================================
+/** 배당 데이터를 조회하거나 불러온다. */
 export const loadBanks = async (setBanks) => {
   try {
     const res = await bankService.getBanks();
@@ -30,6 +36,7 @@ export const loadBanks = async (setBanks) => {
 // =========================================
 // 종목 조회
 // =========================================
+/** 배당 데이터를 조회하거나 불러온다. */
 export const loadStocks = async (setStocks) => {
   try {
     const res = await stockService.getStocks(1, 9999);
@@ -43,6 +50,7 @@ export const loadStocks = async (setStocks) => {
 // =========================================
 // 배당 목록 조회
 // =========================================
+/** 배당 데이터를 조회하거나 불러온다. */
 export const loadDividends = async ({
   currentPage = 1,
   pageSize = 10,
@@ -71,6 +79,7 @@ export const loadDividends = async ({
 // =========================================
 // 월별 차트 조회
 // =========================================
+/** 배당 데이터를 조회하거나 불러온다. */
 export const loadMonthlyChart = async (
   year = "",
   month = "",
@@ -90,6 +99,7 @@ export const loadMonthlyChart = async (
 // =========================================
 // 등록
 // =========================================
+/** 입력값을 확인하고 배당 데이터를 등록한다. */
 export const saveDividend = async ({
   form,
   file,
@@ -119,6 +129,7 @@ export const saveDividend = async ({
 // =========================================
 // 수정
 // =========================================
+/** 선택한 배당 데이터를 수정한다. */
 export const updateDividend = async ({
   detail,
   file,
@@ -147,6 +158,7 @@ export const updateDividend = async ({
 // =========================================
 // 삭제
 // =========================================
+/** 식별한 배당 데이터를 삭제한다. */
 export const deleteDividend = async (id) => {
   window.confirm(`[${id}] 삭제하시겠습니까?`) || (() => { throw new Error("삭제 취소"); })();
   return await dividendsService.deleteDividend(id);

@@ -1,8 +1,16 @@
+/**
+ * Dividend 화면의 사용자 인터페이스를 렌더링한다.
+ */
+
 import { CommonInput, CommonSelect } from "../../components";
 
 import DividendList from "./DividendList";
 import DividendChart from "./DividendChart";
 
+/**
+ * 배당 내역의 검색·목록·차트 및 편집 화면을 구성한다.
+ * @param {object} props 검색 조건, 배당 데이터 및 화면 동작 핸들러
+ */
 export default function DividendView(props) {
   const {
     search,
@@ -123,7 +131,7 @@ export default function DividendView(props) {
                         changeForm={changeForm}
                         detail={detail}
                         setDetail={setDetail}
-                        changeDetail={changeDetail} // 💡 자식 컴포넌트에 누락되었던 핵심 함수 주입 완료!
+                        changeDetail={changeDetail}
                         banks={banks}
                         stocks={stocks}
                         file={file}

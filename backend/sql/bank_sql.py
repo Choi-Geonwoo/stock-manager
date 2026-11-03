@@ -1,3 +1,5 @@
+"""은행·증권 기능에서 사용하는 SQL 문장을 정의한다."""
+
 INSERT_BANK = """
 INSERT INTO bninfr
 (bninfr_no, bncd, bnnm, useyn, delyn)

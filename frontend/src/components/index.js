@@ -1,3 +1,7 @@
+/**
+ * 공통 UI 컴포넌트의 공개 export를 제공한다.
+ */
+
 export { default as CommonInput } from "./CommonInput";
 export { default as CommonSelect } from "./CommonSelect";
 export { default as CommonTable } from "./CommonTable";

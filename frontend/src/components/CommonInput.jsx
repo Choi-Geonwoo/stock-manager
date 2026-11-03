@@ -1,5 +1,13 @@
+/**
+ * 공통 입력 필드 컴포넌트를 제공한다.
+ */
+
 import { useState } from "react";
 
+/**
+ * 공통 입력 필드를 렌더링하고 변경 이벤트를 상위 컴포넌트에 전달한다.
+ * @param {object} props 입력 설정과 변경 콜백
+ */
 export default function CommonInput({
   label,
   type = "text",
@@ -12,6 +20,7 @@ export default function CommonInput({
     ? placeholder || label || "입력"
     : placeholder;
 
+  /** 공통 화면의 사용자 동작을 처리한다. */
   const handleChange = (e) => {
     if (type === "file") {
       const file = e.target.files[0];
@@ -22,7 +31,7 @@ export default function CommonInput({
         setError("");
       }
 
-      onChange(e); // 부모에게 File 객체 전달
+      onChange(e);
       return;
     }
 

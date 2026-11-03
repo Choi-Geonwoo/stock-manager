@@ -1,3 +1,7 @@
+/**
+ * 대시보드 화면의 상태와 사용자 동작을 관리한다.
+ */
+
 import { useEffect, useMemo, useState } from "react";
 import { dividendsService } from "../../api/dividend/dividendApi";
 import { stockService } from "../../api/stock/stockApi";
@@ -10,6 +14,7 @@ import {
   normalizeList,
 } from "../../utils/comUtils";
 
+/** 대시보드 값을 화면 표시 형식으로 변환한다. */
 const normalizeNationName = (value) => {
   const raw = String(value || "").trim();
   if (!raw) return null;
@@ -27,6 +32,7 @@ const normalizeNationName = (value) => {
   return null;
 };
 
+/** 대시보드 데이터를 조회하거나 불러온다. */
 const getChartCountry = (countryName) => {
   const normalized = String(countryName || "").replace(/\s+/g, "").toLowerCase();
 
@@ -41,14 +47,17 @@ const getChartCountry = (countryName) => {
   return null;
 };
 
+/** 대시보드 데이터를 조회하거나 불러온다. */
 const getChangeRate = (current, previous) => {
   if (previous === 0) return current > 0 ? null : 0;
   return ((current - previous) / previous) * 100;
 };
 
+/** 대시보드 기능의 is korean listed stock name 동작을 처리한다. */
 const isKoreanListedStockName = (stockName) =>
   /^(TIGER|KODEX|ACE|PLUS)\b/.test(String(stockName || ""));
 
+/** 대시보드 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export function useDashboard() {
   const [monthlyData, setMonthlyData] = useState([]);
   const [monthlyCumulativeData, setMonthlyCumulativeData] = useState([]);
@@ -78,6 +87,7 @@ export function useDashboard() {
     load();
   }, []);
 
+  /** 대시보드 데이터를 조회하거나 불러온다. */
   const load = async () => {
     try {
       const [dividendRes, stockRes, nationRes, tradeRes, balanceRes] = await Promise.all([

@@ -1,3 +1,5 @@
+"""국가 관련 HTTP 요청을 처리하는 API 라우트를 제공한다."""
+
 import pandas as pd
 from fastapi import APIRouter, UploadFile, File
 from fastapi import HTTPException, status
@@ -13,18 +15,17 @@ from sql.nation_sql import (
     RESET_NATION,
     COUNT_NATION
 )
+from utils.reference_data import insert_unique_master_data
 
 router = APIRouter()
 
 
-# =========================================================
-# 공통 저장 함수 (접미사(suffix) 파라미터 추가)
-# =========================================================
 def insert_nation(
     cur,
     data: NationCreate,
     suffix: str = ""
 ):
+    """국가 코드를 중복 검사해 등록하며, 업로드 행 번호로 생성 키를 구분한다."""
     custom_key = (
         DateTimeUtil
         .generate_custom_key()
@@ -35,41 +36,24 @@ def insert_nation(
             f"{custom_key}_{suffix}"
         )
 
-    cur.execute(
-        COUNT_NATION,
-        (data.ntncd,)
+    return insert_unique_master_data(
+        cur,
+        key=custom_key,
+        code=data.ntncd,
+        name=data.ntnnm,
+        useyn=data.useyn,
+        count_query=COUNT_NATION,
+        insert_query=INSERT_NATION,
     )
 
-    if cur.fetchone()["count"] > 0:
-        return {
-            "result": "fail",
-            "message": f"{data.ntncd} 이미 존재"
-        }
 
-    cur.execute(
-        INSERT_NATION,
-        (
-            custom_key,
-            clean_filter(data.ntncd),
-            clean_filter(data.ntnnm),
-            clean_filter(data.useyn)
-        )
-    )
-
-    return {
-        "result": "success"
-    }
-
-
-# =========================================================
-# 국가 목록 조회
-# =========================================================
 @router.get("/nation")
 def get_nations(
     ntncd: str = "",
     ntnnm: str = "",
     useyn: str = ""
 ):
+    """국가 코드·명·사용 여부 조건으로 국가 목록을 조회한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -97,13 +81,11 @@ def get_nations(
         conn.close()
 
 
-# =========================================================
-# 국가 등록 (단건 등록)
-# =========================================================
 @router.post("/nation")
 def create_nation(
     data: NationCreate
 ):
+    """국가 정보를 등록하고 중복 코드 오류를 반환한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -154,13 +136,11 @@ def create_nation(
         conn.close()
 
 
-# =========================================================
-# 국가 삭제
-# =========================================================
 @router.delete("/nation/{id}")
 def delete_nation(
     id: str
 ):
+    """식별자에 해당하는 국가 정보를 삭제한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -194,11 +174,9 @@ def delete_nation(
         conn.close()
 
 
-# =========================================================
-# 국가 초기화
-# =========================================================
 @router.delete("/nation/reset")
 def reset_nation():
+    """국가 기준정보를 전체 초기화한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -231,15 +209,13 @@ def reset_nation():
         conn.close()
 
 
-# =========================================================
-# 엑셀 업로드 (대량 등록 시 중복 방지 처리)
-# =========================================================
 @router.post(
     "/nation/excel/upload"
 )
 async def upload_nation_excel(
     file: UploadFile = File(...)
 ):
+    """필수 열을 확인하고 국가 정보를 엑셀에서 중복 검사해 등록한다."""
 
     conn = get_conn()
     cur = conn.cursor()

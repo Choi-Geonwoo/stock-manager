@@ -1,7 +1,15 @@
+/**
+ * 엑셀 파일의 업로드·다운로드 인터페이스를 제공한다.
+ */
+
 import { useState } from "react";
 
 import CommonModal from "../CommonModal";
 
+/**
+ * 업로드 항목을 안내하고 선택 파일을 전달된 API로 제출한다.
+ * @param {object} props 열 정의, 업로드 함수 및 완료·닫기 콜백
+ */
 export default function CommonExcelUploadModal({
     open,
     onClose,
@@ -16,6 +24,7 @@ export default function CommonExcelUploadModal({
     const [loading, setLoading] =
         useState(false);
 
+    /** 공통 파일 작업을 처리한다. */
     const upload = async () => {
 
         if (!file) {
@@ -56,6 +65,7 @@ export default function CommonExcelUploadModal({
         }
     };
 
+    /** 공통 화면을 닫고 관련 상태를 정리한다. */
     const close = () => {
 
         setFile(null);
@@ -69,10 +79,6 @@ export default function CommonExcelUploadModal({
             title={title}
             onClose={close}
         >
-
-            {/* ====================================================== */}
-            {/* 업로드 규격 안내 */}
-            {/* ====================================================== */}
 
             <div
                 className="m3-card"
@@ -130,10 +136,6 @@ export default function CommonExcelUploadModal({
 
             </div>
 
-            {/* ====================================================== */}
-            {/* 파일 선택 */}
-            {/* ====================================================== */}
-
             <div className="form-row">
 
                 <input
@@ -149,10 +151,6 @@ export default function CommonExcelUploadModal({
             </div>
 
             <br />
-
-            {/* ====================================================== */}
-            {/* 버튼 */}
-            {/* ====================================================== */}
 
             <div className="form-actions">
 

@@ -1,3 +1,7 @@
+/**
+ * Stock 화면의 데이터 흐름과 사용자 동작을 연결한다.
+ */
+
 import { useEffect, useState } from "react";
 import {
     CrudButtons,
@@ -17,6 +21,7 @@ const initialForm = {
     useyn: "Y"
 };
 
+/** 주식 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function StockPage() {
     const [stocks, setStocks] = useState([]);
     const [nations, setNations] = useState([]);
@@ -28,6 +33,7 @@ export default function StockPage() {
     const [total, setTotal] = useState(0);
     const pageSize = 10;
 
+    /** 주식 데이터를 조회하거나 불러온다. */
     const loadNations = async () => {
         try {
             const res = await nationService.getNations();
@@ -39,6 +45,7 @@ export default function StockPage() {
         }
     };
 
+    /** 주식 데이터를 조회하거나 불러온다. */
     const loadStocks = async (currentPage = 1) => {
         try {
             const res = await stockService.getStocks(currentPage, pageSize);
@@ -62,6 +69,7 @@ export default function StockPage() {
         loadNations();
     }, []);
 
+    /** 주식 기능의 validate form 동작을 처리한다. */
     const validateForm = () => {
         if (!form.ntncd) return alert("국가를 선택하세요."), false;
         if (!form.stcktea.trim()) return alert("주식 티커를 입력하세요."), false;
@@ -71,6 +79,7 @@ export default function StockPage() {
         return true;
     };
 
+    /** 입력값을 확인하고 주식 데이터를 등록한다. */
     const save = async () => {
         if (!validateForm()) return;
         try {
@@ -86,6 +95,7 @@ export default function StockPage() {
         }
     };
 
+    /** 식별한 주식 데이터를 삭제한다. */
     const remove = async (id) => {
         if (!window.confirm("삭제하시겠습니까?")) return;
         try {
@@ -98,6 +108,7 @@ export default function StockPage() {
         }
     };
 
+    /** 주식 입력 또는 검색 상태를 초기화한다. */
     const reset = async () => {
         try {
             await stockService.resetStock();
@@ -110,6 +121,7 @@ export default function StockPage() {
         }
     };
 
+    /** 현재 조건으로 주식 데이터를 검색한다. */
     const handleSearch = () => {
         if (!keyword.trim()) { loadStocks(1); return; }
         const filtered = stocks.filter(stock => 
@@ -131,7 +143,12 @@ export default function StockPage() {
         { key: "stcktea", label: "티커" },
         { key: "stcknm", label: "주식명" },
         { key: "alctn", label: "배당주기" },
-        { key: "useyn", label: "사용여부", render: (val) => val === "Y" ? "사용" : "미사용" }
+        {
+            key: "useyn",
+            label: "사용여부",
+            /** 사용 여부 코드를 화면 문구로 변환한다. */
+            render: (val) => val === "Y" ? "사용" : "미사용",
+        },
     ];
 
     return (

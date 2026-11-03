@@ -1,3 +1,7 @@
+/**
+ * Trade 화면의 사용자 인터페이스를 렌더링한다.
+ */
+
 import { useEffect, useRef } from "react";
 import {
   CrudButtons,
@@ -10,6 +14,10 @@ import {
 
 import { formatCurrency } from "../../utils/comUtils";
 
+/**
+ * 거래 내역의 검색, 등록·수정 및 목록 화면을 렌더링한다.
+ * @param {object} props 거래 데이터와 검색·저장 핸들러
+ */
 export default function TradeView({
   banks,
   stocks,
@@ -58,6 +66,7 @@ export default function TradeView({
     {
       key: "dlngymd",
       label: "거래일",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val) =>
         val && val.length === 8
           ? val.replace(
@@ -77,12 +86,14 @@ export default function TradeView({
     {
       key: "dlngamt",
       label: "거래금액",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val, row) =>
         formatCurrency(val, row.ntnnm)
     },
     {
       key: "clsf",
       label: "구분",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val) => {
         if (val === "4") return "ISA계좌";
         if (val === "3") return "일반계좌";
@@ -94,6 +105,7 @@ export default function TradeView({
     {
       key: "byngyn",
       label: "매수여부",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val) =>
         val === "Y"
           ? "매수"
@@ -102,6 +114,7 @@ export default function TradeView({
     {
       key: "stckcnt",
       label: "주식수",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val) =>
         val
           ? Number(val).toLocaleString()
@@ -115,7 +128,6 @@ export default function TradeView({
     <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
       <h2>거래 내역</h2>
 
-      {/* 검색 영역 */}
       <div className="m3-card search-section" style={{ order: 2 }}>
         <h3>거래 내역 검색</h3>
 
@@ -248,7 +260,6 @@ export default function TradeView({
         </div>
       </div>
 
-      {/* 등록 영역 */}
       <div ref={registerSectionRef} className="m3-card register-section" style={{ order: 1 }}>
         <h3>{editingId ? "거래 내역 수정" : "거래 내역 등록"}</h3>
 
@@ -399,7 +410,6 @@ export default function TradeView({
         </div>
       </div>
 
-      {/* 결과 영역 */}
       <div className="m3-card result-section" style={{ order: 3 }}>
         <div
           className="table-header-panel"

@@ -1,3 +1,7 @@
+/**
+ * Bank 화면의 사용자 인터페이스를 렌더링한다.
+ */
+
 import {
   CrudButtons,
   CommonInput,
@@ -5,6 +9,10 @@ import {
   CommonTable,
 } from "../../components";
 
+/**
+ * 은행·증권의 검색, 등록 및 목록 관리 화면을 렌더링한다.
+ * @param {object} props 은행 데이터와 검색·저장 핸들러
+ */
 export default function BankView({
   banks,
   form,
@@ -26,7 +34,6 @@ export default function BankView({
     <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
       <h2>은행·증권 관리</h2>
 
-      {/* 검색 */}
       <div className="m3-card search-section" style={{ order: 2 }}>
         <h3>은행·증권 검색</h3>
 
@@ -90,7 +97,6 @@ export default function BankView({
         </div>
       </div>
 
-      {/* 등록 */}
       <div className="m3-card register-section" style={{ order: 1 }}>
         <h3>
           은행·증권 등록
@@ -147,7 +153,6 @@ export default function BankView({
         </div>
       </div>
 
-      {/* 목록 */}
       <div className="m3-card result-section" style={{ order: 3 }}>
         <div className="table-header-panel">
           <h3>은행·증권 목록 (총 {banks.length}건)</h3>

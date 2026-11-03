@@ -1,3 +1,5 @@
+"""거래 관련 HTTP 요청을 처리하는 API 라우트를 제공한다."""
+
 from fastapi import APIRouter, HTTPException
 from typing import Optional
 
@@ -6,7 +8,16 @@ from schemas import TradeCreate, TradeUpdate
 from utils.date_util import DateTimeUtil
 from utils.utils import clean_filter
 
-from sql.trade_sql import *
+from sql.trade_sql import (
+    COUNT_TOTAL_TRADES,
+    DELETE_TRADE,
+    INSERT_TRADE,
+    RESET_TRADE,
+    SELECT_ACTIVE_TRADE,
+    SELECT_SEARCH,
+    SELECT_TRADES,
+    UPDATE_TRADE,
+)
 
 router = APIRouter()
 
@@ -16,6 +27,7 @@ def get_trades(
     page: int = 1,
     size: int = 10
 ):
+    """페이지 정보에 따라 거래 내역과 전체 건수를 조회한다."""
     conn = get_conn()
     cur = conn.cursor()
 
@@ -65,6 +77,7 @@ def get_trades(
 
 @router.post("/trade")
 def create_trade(data: TradeCreate):
+    """요청 데이터로 거래 내역을 등록한다."""
     conn = get_conn()
     cur = conn.cursor()
 
@@ -75,7 +88,7 @@ def create_trade(data: TradeCreate):
             INSERT_TRADE,
             (
                 custom_key,
-                data.dlngymd.replace("-", ""),  # ⚠️ replaceall -> replace로 수정
+                data.dlngymd.replace("-", ""),
                 clean_filter(data.bncd),
                 clean_filter(data.stcktea),
                 data.dlngamt,
@@ -104,6 +117,7 @@ def create_trade(data: TradeCreate):
 
 @router.put("/trade")
 def update_trade(data: TradeUpdate):
+    """거래 식별자를 기준으로 날짜와 거래 정보를 수정한다."""
     conn = get_conn()
     cur = conn.cursor()
 
@@ -148,6 +162,7 @@ def update_trade(data: TradeUpdate):
 
 @router.delete("/trade/{id}")
 def delete_trade(id: str):
+    """식별자에 해당하는 거래 내역을 삭제한다."""
     conn = get_conn()
     cur = conn.cursor()
 
@@ -172,6 +187,7 @@ def delete_trade(id: str):
 
 @router.delete("/trade/reset")
 def reset_trade():
+    """거래 내역을 전체 초기화한다."""
     conn = get_conn()
     cur = conn.cursor()
 
@@ -194,9 +210,6 @@ def reset_trade():
         conn.close()
 
 
-# ==========================================================================
-# 🔍 기간 및 다중 콤보박스 조건 검색
-# ==========================================================================
 @router.get("/trade/search")
 def search_trades(
     page: int = 1,
@@ -209,6 +222,7 @@ def search_trades(
     clsf: Optional[str] = None,
     byngyn: Optional[str] = None
 ):
+    """기간·은행·종목·계좌 조건으로 거래 내역을 검색한다."""
     conn = get_conn()
     cur = conn.cursor()
 
@@ -216,14 +230,13 @@ def search_trades(
         base_query = SELECT_SEARCH
         params = []
 
+        # DB 거래일은 하이픈이 없으므로 검색 날짜도 같은 형식으로 맞춘다.
         if clean_filter(startDate):
             base_query += "\nAND t.dlngymd >= %s"
-            # ⚠️ replaceall -> replace로 수정
             params.append(startDate.replace("-", ""))
 
         if clean_filter(endDate):
             base_query += "\nAND t.dlngymd <= %s"
-            # ⚠️ startDate와 일관성을 맞추기 위해 포맷팅 추가 ('-' 제거)
             params.append(endDate.replace("-", ""))
 
         if clean_filter(bncd):
@@ -247,7 +260,7 @@ def search_trades(
             base_query += "\nAND t.byngyn = %s"
             params.append(byngyn)
 
-        # 서브쿼리로 감싸 전체 개수를 구함
+        # 같은 필터를 재사용해 페이지 결과와 총 건수의 대상을 일치시킨다.
         count_sql = f"""
         SELECT COUNT(*) AS total
         FROM (

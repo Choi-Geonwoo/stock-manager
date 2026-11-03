@@ -1,3 +1,7 @@
+/**
+ * 애플리케이션의 공통 레이아웃과 페이지 라우팅을 구성한다.
+ */
+
 import {
     BrowserRouter,
     Routes,
@@ -15,23 +19,21 @@ import TradePage from "./pages/Trade/TradePage";
 import DividendPage from "./pages/Dividend/DividendPage";
 import CalendarPage from "./pages/Calendar/CalendarPage";
 import BalancePage from "./pages/Balance/BalancePage";
+import ItemCategoryPage from "./pages/ItemCategory/ItemCategoryPage";
+import UserInstitutionInputPage from "./pages/UserInstitutionInput/UserInstitutionInputPage";
 
 
+/** 페이지 라우팅과 공통 애플리케이션 레이아웃을 렌더링한다. */
 export default function App() {
 
     return (
         <BrowserRouter>
 
-            <div style={{
-                display: "flex"
-            }}>
+            <div className="app-layout">
 
                 <MenuBar />
 
-                <div style={{
-                    flex: 1,
-                    padding: 20
-                }}>
+                <main className="app-content">
 
                     <Routes>
                         <Route
@@ -55,7 +57,7 @@ export default function App() {
                         />
 
                         <Route
-                            path="/stock-price"
+                            path="/스케줄"
                             element={<StockPricePage />}
                         />
 
@@ -78,12 +80,85 @@ export default function App() {
                             path="/balance"
                             element={<BalancePage />}
                         />
+                        <Route
+                            path="/item-category"
+                            element={<ItemCategoryPage />}
+                        />
+
+                        <Route
+                            path="/asset-input"
+                            element={<UserInstitutionInputPage />}
+                        />
                     </Routes>
 
-                </div>
+                </main>
 
             </div>
 
         </BrowserRouter>
     );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

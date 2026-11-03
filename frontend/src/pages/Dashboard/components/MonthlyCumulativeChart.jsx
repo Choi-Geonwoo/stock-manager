@@ -1,3 +1,7 @@
+/**
+ * 월별 누적 배당 차트를 제공한다.
+ */
+
 import {
   Bar,
   BarChart,
@@ -7,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 
+/** 대시보드 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function MonthlyCumulativeChart({ data }) {
   return (
     <div style={{ width: "100%", height: 350, minWidth: 0 }}>

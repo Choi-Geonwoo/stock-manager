@@ -1,3 +1,7 @@
+/**
+ * 배당 내역 등록·수정 모달을 제공한다.
+ */
+
 import { useImageUpload } from "../../hooks/dividend/useImageUpload";
 import {
   CrudButtons,
@@ -8,6 +12,7 @@ import {
 } from "../../components";
 import CommonModal from "../../components/CommonModal";
 
+/** 배당 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function DividendSaveModal({
     open,
     onClose,

@@ -1,8 +1,13 @@
+/**
+ * Calendar 화면의 데이터 흐름과 사용자 동작을 연결한다.
+ */
+
 import { useEffect, useState } from "react";
 import "../styles/calendar.css";
 import { dividendsService } from "../../api/dividend/dividendApi";
 import { getCurrencySymbol } from "../../utils/comUtils";
 
+/** 배당 달력 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function CalendarPage() {
 
     const [dividends, setDividends] = useState([]);
@@ -14,6 +19,7 @@ export default function CalendarPage() {
         load();
     }, []);
 
+    /** 배당 달력 데이터를 조회하거나 불러온다. */
     const load = async () => {
         try {
             const res = await dividendsService.getDividends();
@@ -38,11 +44,13 @@ export default function CalendarPage() {
     for (let i = 0; i < firstDay; i++) cells.push(null);
     for (let i = 1; i <= lastDate; i++) cells.push(i);
 
+    /** 배당 달력 값을 화면 표시 형식으로 변환한다. */
     const formatDateStr = (day) => {
         if (!day) return "";
         return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     };
 
+    /** 배당 달력 데이터를 조회하거나 불러온다. */
     const getDividend = (day) => {
         const date = formatDateStr(day);
         return dividends.filter(d => d.dlngymd === date);
@@ -59,6 +67,7 @@ export default function CalendarPage() {
     });
 
     // 🛠️ 공용 유틸의 통화 기호를 사용합니다.
+    /** 배당 달력 값을 화면 표시 형식으로 변환한다. */
     const formatCurrency = (amount, ntncd) => {
         const symbol = getCurrencySymbol(ntncd);
         const formattedAmount = amount?.toLocaleString() || 0;

@@ -1,6 +1,11 @@
+/**
+ * 국가 화면의 상태와 사용자 동작을 관리한다.
+ */
+
 import { useEffect, useState } from "react";
 import { nationService } from "../../api/nation/nationApi";
 
+/** 국가 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export function useNation() {
   const [nations, setNations] = useState([]);
   const [searchNtncd, setSearchNtncd] = useState("");
@@ -13,6 +18,7 @@ export function useNation() {
     useyn: "Y",
   });
 
+  /** 국가 데이터를 조회하거나 불러온다. */
   const loadNations = async () => {
     try {
       const res = await nationService.getNations();
@@ -27,6 +33,7 @@ export function useNation() {
     loadNations();
   }, []);
 
+  /** 현재 조건으로 국가 데이터를 검색한다. */
   const search = async () => {
     try {
       const res = await nationService.searchNations({
@@ -42,6 +49,7 @@ export function useNation() {
     }
   };
 
+  /** 입력값을 확인하고 국가 데이터를 등록한다. */
   const save = async () => {
     if (!form.ntncd.trim()) {
       alert("국가코드를 입력하세요.");
@@ -66,6 +74,7 @@ export function useNation() {
     }
   };
 
+  /** 식별한 국가 데이터를 삭제한다. */
   const remove = async (id) => {
     const ok = confirm(`[${id}] 삭제하시겠습니까?`);
     if (!ok) return;
@@ -81,6 +90,7 @@ export function useNation() {
     }
   };
 
+  /** 국가 입력 또는 검색 상태를 초기화한다. */
   const resetForm = () => {
     setForm({
       ntncd: "",
@@ -89,6 +99,7 @@ export function useNation() {
     });
   };
 
+  /** 국가 입력 또는 검색 상태를 초기화한다. */
   const resetSearch = () => {
     setSearchNtncd("");
     setSearchNtnnm("");
@@ -103,6 +114,7 @@ export function useNation() {
     {
       key: "useyn",
       label: "사용여부",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (value) =>
         value === "Y" ? "사용" : "미사용",
     },

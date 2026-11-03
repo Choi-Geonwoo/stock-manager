@@ -1,5 +1,10 @@
+/**
+ * 엑셀 파일의 업로드·다운로드 인터페이스를 제공한다.
+ */
+
 import { useState } from "react";
 
+/** 공통 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function CommonExcelUpload({
     uploadApi,
     onSuccess,
@@ -8,6 +13,7 @@ export default function CommonExcelUpload({
     const [file, setFile] = useState(null);
     const [loading, setLoading] = useState(false);
 
+    /** 공통 파일 작업을 처리한다. */
     const upload = async () => {
         if (!file) {
             alert("엑셀 파일을 선택해주세요.");

@@ -1,17 +1,17 @@
+"""데이터베이스 테이블 초기화 스크립트를 제공한다."""
+
 from database import get_conn
 
-# 1. 안전하게 Connection을 열고 닫기 위해 with 문 사용
 with get_conn() as conn:
     cur = conn.cursor()
 
-    # [중요] SQLite 성능 최적화 및 락(Lock) 방지 프래그마 설정
+    # 다중 연결 환경의 읽기 동시성과 잠금 대기를 관리한다.
     cur.execute("PRAGMA journal_mode=WAL;")
     cur.execute("PRAGMA busy_timeout=5000;")
-    cur.execute("PRAGMA foreign_keys=ON;")  # 외래키 제약조건 활성화
+    # 참조 무결성을 적용해 연결되지 않은 키가 저장되지 않도록 한다.
+    cur.execute("PRAGMA foreign_keys=ON;")
 
-    # ==========================================================================
-    # 1. 은행정보
-    # ==========================================================================
+    # 기준정보 테이블은 거래 데이터가 참조하므로 먼저 생성한다.
     cur.execute("""
     CREATE TABLE IF NOT EXISTS bninfr (
         bninfr_no TEXT PRIMARY KEY,
@@ -24,9 +24,6 @@ with get_conn() as conn:
     )
     """)
 
-    # ==========================================================================
-    # 2. 국가정보
-    # ==========================================================================
     cur.execute("""
     CREATE TABLE IF NOT EXISTS ntninfo (
         ntninfo_no TEXT PRIMARY KEY,
@@ -39,9 +36,6 @@ with get_conn() as conn:
     )
     """)
 
-    # ==========================================================================
-    # 3. 주식정보 (티커/종목코드)
-    # ==========================================================================
     cur.execute("""
     CREATE TABLE IF NOT EXISTS stckinfo (
         stckinfo_no TEXT PRIMARY KEY,
@@ -57,9 +51,6 @@ with get_conn() as conn:
     )
     """)
 
-    # ==========================================================================
-    # 4. 주식거래 내역
-    # ==========================================================================
     cur.execute("""
     CREATE TABLE IF NOT EXISTS stckdlngdsctn (
         stckdlngdsctn_no TEXT PRIMARY KEY,
@@ -78,9 +69,6 @@ with get_conn() as conn:
     )
     """)
 
-    # ==========================================================================
-    # 5. 배당거래 내역
-    # ==========================================================================
     cur.execute("""
     CREATE TABLE IF NOT EXISTS alctndlngdsctn (
         alctndlngdsctn_no TEXT PRIMARY KEY,
@@ -98,9 +86,6 @@ with get_conn() as conn:
     )
     """)
 
-    # ==========================================================================
-    # 6. 파일정보
-    # ==========================================================================
     cur.execute("""
     CREATE TABLE IF NOT EXISTS fileinfo (
         fileinfo_no TEXT PRIMARY KEY,
@@ -114,7 +99,49 @@ with get_conn() as conn:
     )
     """)
 
-    # with 문 종료 시 자동으로 conn.commit()이 수행됩니다.
-    # 단, close()는 별도로 안 해줘도 되지만 안전하게 블록 밖에서 처리되거나 스크립트 종료 시 반환됩니다.
+    # 항목/상품 카테고리
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS itemCategories (
+        itemCat_no VARCHAR(36) NOT NULL,
+        cat_cd VARCHAR(30) NOT NULL,
+        cat_nm VARCHAR(50) NOT NULL,
+        useyn CHAR(1) DEFAULT 'Y' NULL,
+        regday TIMESTAMP DEFAULT CURRENT_TIMESTAMP NULL,
+        CONSTRAINT item_categories_cat_cd_key UNIQUE (cat_cd),
+        CONSTRAINT item_categories_pkey PRIMARY KEY (itemCat_no)
+    )
+    """)
+
+        # 이전 테이블의 데이터를 새 스키마로 옮기고, 기존 테이블은 보존한다.
+    cur.execute("""
+    SELECT 1
+    FROM sqlite_master
+    WHERE type = 'table' AND name = 'item_categories'
+    """)
+    if cur.fetchone():
+        cur.execute("""
+        INSERT OR IGNORE INTO itemCategories (itemCat_no, cat_cd, cat_nm, useyn, regday)
+        SELECT item_category_no, category_code, category_name, useyn, regday
+        FROM item_categories
+        """)
+
+    # 자산 입력 (사용자 기관별 입력)
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS userInstitutionInputs (
+        input_no VARCHAR(36) NOT NULL,
+        user_id VARCHAR(100) NOT NULL,
+        bninfr_no VARCHAR(36) NOT NULL,
+        item_cat_no VARCHAR(36) NOT NULL,
+        input_value VARCHAR(255) NOT NULL,
+        reg_year VARCHAR(4),
+        base_date DATE,
+        display_order INT DEFAULT 0,
+        regday TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        mdfcnday TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT user_institution_inputs_pkey PRIMARY KEY (input_no),
+        CONSTRAINT fk_inputs_bninfr FOREIGN KEY (bninfr_no) REFERENCES bninfr(bninfr_no) ON DELETE RESTRICT,
+        CONSTRAINT fk_inputs_category FOREIGN KEY (item_cat_no) REFERENCES itemCategories(itemCat_no) ON DELETE RESTRICT
+    )
+    """)
 
 print("SQLite 테이블 생성 및 성능 최적화 옵션 적용 완료")

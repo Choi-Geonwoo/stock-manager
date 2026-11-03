@@ -1,3 +1,7 @@
+/**
+ * 배당 화면의 상태와 사용자 동작을 관리한다.
+ */
+
 import { useEffect, useState, useCallback, useMemo } from "react";
 
 import {
@@ -15,6 +19,7 @@ import { formatCurrency, getTodayDateString } from "../../utils/comUtils";
 
 const PAGE_SIZE = 10;
 
+/** 배당 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export function useDividend() {
   const emptyForm = {
     alctndlngdsctn_no: "",
@@ -61,6 +66,7 @@ export function useDividend() {
   // ===============================
   // Form
   // ===============================
+  /** 배당 기능의 change form 동작을 처리한다. */
   const changeForm = (key, value) => {
     setForm((prev) => ({
       ...prev,
@@ -68,6 +74,7 @@ export function useDividend() {
     }));
   };
 
+  /** 배당 기능의 change detail 동작을 처리한다. */
   const changeDetail = (key, value) => {
     setDetail((prev) => ({
       ...prev,
@@ -75,6 +82,7 @@ export function useDividend() {
     }));
   };
 
+  /** 배당 입력 또는 검색 상태를 초기화한다. */
   const resetForm = () => {
     setForm(emptyForm);
     setFile(null);
@@ -157,6 +165,7 @@ export function useDividend() {
   // ===============================
   // 검색
   // ===============================
+  /** 현재 조건으로 배당 데이터를 검색한다. */
   const search = async () => {
     await loadDividendList(
       1,
@@ -170,6 +179,7 @@ export function useDividend() {
     // ===============================
   // 등록
   // ===============================
+  /** 입력값을 확인하고 배당 데이터를 등록한다. */
   const save = async () => {
     try {
       const res = await saveDividend({
@@ -194,6 +204,7 @@ export function useDividend() {
   // ===============================
   // 수정
   // ===============================
+  /** 선택한 배당 데이터를 수정한다. */
   const update = async () => {
     try {
       const res = await updateDividend({
@@ -219,6 +230,7 @@ export function useDividend() {
   // ===============================
   // 삭제
   // ===============================
+  /** 식별한 배당 데이터를 삭제한다. */
   const remove = async (id) => {
     try {
       if (!confirm(`[${id}] 삭제하시겠습니까?`)) {
@@ -280,6 +292,7 @@ export function useDividend() {
     {
       label: "거래일",
       key: "dlngymd",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val) => {
         if (!val) return "-";
 
@@ -302,18 +315,21 @@ export function useDividend() {
     {
       label: "주식종목",
       key: "stcknm",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val, row) => val || row.stcktea || "-",
     },
     
     {
       label: "거래금액",
       key: "dlngamt",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val, row) =>
         formatCurrency(val, row.ntnnm),
     },
     {
       label: "배당금",
       key: "dvdnd",
+      /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val, row) =>
         formatCurrency(val, row.ntnnm),
     },

@@ -1,3 +1,7 @@
+/**
+ * Bank 화면의 데이터 흐름과 사용자 동작을 연결한다.
+ */
+
 import { useEffect, useState } from "react";
 import {
     CrudButtons,
@@ -8,6 +12,7 @@ import {
 } from "../components";
 import { bankService } from "../../api/bank/bankApi";
 
+/** 은행·증권 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function BankPage() {
     const [banks, setBanks] = useState([]);
     const [form, setForm] = useState({
@@ -20,6 +25,7 @@ export default function BankPage() {
     const [openExcelUpload, setOpenExcelUpload] = useState(false);
 
     // 1. 은행 목록 조회 (공통 에러 핸들링 추가)
+    /** 은행·증권 데이터를 조회하거나 불러온다. */
     const loadBanks = async () => {
         try {
             const res = await bankService.getBanks();
@@ -40,6 +46,7 @@ export default function BankPage() {
     }, []);
 
     // 2. 은행 검색 (try-catch 예외 처리 및 검증 추가)
+    /** 현재 조건으로 은행·증권 데이터를 검색한다. */
     const search = async () => {
         try {
             const res = await bankService.searchBanks(searchField, keyword.trim());
@@ -55,6 +62,7 @@ export default function BankPage() {
     };
 
     // 3. 은행 정보 저장
+    /** 입력값을 확인하고 은행·증권 데이터를 등록한다. */
     const save = async () => {
         if (!form.bncd.trim()) {
             alert("은행/증권코드를 입력하세요.");
@@ -79,6 +87,7 @@ export default function BankPage() {
     };
 
     // 4. 은행 정보 삭제
+    /** 식별한 은행·증권 데이터를 삭제한다. */
     const remove = async (id) => {
         const ok = confirm(`[${id}] 삭제하시겠습니까?`);
         if (!ok) return;
@@ -94,6 +103,7 @@ export default function BankPage() {
     };
 
     // 5. 등록 폼 초기화 (서버 reset이 아닌 클라이언트 UI 초기화로 유추 시 수정)
+    /** 은행·증권 입력 또는 검색 상태를 초기화한다. */
     const resetForm = () => {
         setForm({
             bncd: "",
@@ -106,8 +116,18 @@ export default function BankPage() {
         { key: "bninfr_no", label: "거래번호" },
         { key: "bncd", label: "은행/증권코드" },
         { key: "bnnm", label: "은행/증권명" },
-        { key: "useyn", label: "사용여부" , render: (value) => (value === "Y" ? "사용" : "미사용")  },
-        { key: "delyn", label: "삭제여부" , render: (value) => (value === "Y" ? "삭제" : "미삭제")  }
+        {
+            key: "useyn",
+            label: "사용여부",
+            /** 사용 여부 코드를 화면 문구로 변환한다. */
+            render: (value) => (value === "Y" ? "사용" : "미사용"),
+        },
+        {
+            key: "delyn",
+            label: "삭제여부",
+            /** 삭제 상태 코드를 화면 문구로 변환한다. */
+            render: (value) => (value === "Y" ? "삭제" : "미삭제"),
+        },
         // { key: "regdt", label: "등록일자" },
         //{ key: "upddt", label: "수정일자" }
     ];

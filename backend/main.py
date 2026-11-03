@@ -1,3 +1,5 @@
+"""FastAPI 앱과 미들웨어 및 라우터를 구성한다."""
+
 import os
 from pathlib import Path
 
@@ -14,6 +16,8 @@ from routers.nation import router as nation_router
 from routers.stock import router as stock_router
 from routers.stock_price import router as stock_price_router
 from routers.trade import router as trade_router
+from routers.item_category import router as item_category_router
+from routers.user_institution_input import router as user_institution_input_router
 
 env_path = Path(__file__).resolve().parent.parent / ".env"
 if env_path.exists():
@@ -42,7 +46,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-## 파일 미리보기
+# 저장된 첨부 파일을 브라우저에서 미리보기 위해 정적 경로로 노출한다.
 app.mount(
     "/uploads",
     StaticFiles(directory="uploads"),
@@ -57,3 +61,6 @@ app.include_router(trade_router)
 app.include_router(dividend_router)
 app.include_router(calendar_router)
 app.include_router(balance_router)
+app.include_router(item_category_router)
+app.include_router(user_institution_input_router)
+

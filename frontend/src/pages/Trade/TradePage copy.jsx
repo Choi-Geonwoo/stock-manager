@@ -1,3 +1,7 @@
+/**
+ * Trade 화면의 데이터 흐름과 사용자 동작을 연결한다.
+ */
+
 import { useEffect, useState } from "react";
 
 import {
@@ -13,6 +17,7 @@ import { tradeService } from "../../api/trade/tradeApi";
 import { bankService } from "../../api/bank/bankApi";
 import { stockService } from "../../api/stock/stockApi";
 
+/** 거래 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function TradePage() {
 
     const [trades, setTrades] = useState([]);
@@ -48,6 +53,7 @@ export default function TradePage() {
     const [form, setForm] = useState(initialFormState);
 
     // 🛠️ [수정] 거래 내역 조회 (서버 사이드 페이징 파라미터 적용)
+    /** 거래 데이터를 조회하거나 불러온다. */
     const loadTrades = async (currentPage = 1) => {
         try {
             const res = await tradeService.getTrades(currentPage, pageSize);
@@ -68,6 +74,7 @@ export default function TradePage() {
         }
     };
 
+    /** 거래 데이터를 조회하거나 불러온다. */
     const loadBanks = async () => {
         try {
             const res = await bankService.getBanks();
@@ -81,6 +88,7 @@ export default function TradePage() {
 
     // 🛠️ [수정] 등록 컴포넌트 콤보박스용 주식 데이터 로드
     // 셀렉트박스 안에는 모든 주식이 나와야 하므로 임의로 큰 사이즈(9999)를 주어 전체 목록을 수집합니다.
+    /** 거래 데이터를 조회하거나 불러온다. */
     const loadStocks = async () => {
         try {
             const res = await stockService.getStocks(1, 9999);
@@ -99,6 +107,7 @@ export default function TradePage() {
     }, []);
 
     // 🔍 다중 조건 검색 처리 핸들러
+    /** 현재 조건으로 거래 데이터를 검색한다. */
     const handleSearch = async () => {
         try {
 
@@ -140,12 +149,14 @@ export default function TradePage() {
     };
 
     // 🔍 검색 조건 초기화
+    /** 현재 조건으로 거래 데이터를 검색한다. */
     const handleSearchAll = () => {
         setSearchForm(initialSearchState);
         loadTrades(1);
     };
 
     // 폼 검증
+    /** 거래 기능의 validate form 동작을 처리한다. */
     const validateForm = () => {
         if (!form.dlngymd) return "거래일자를 입력해주세요.";
         if (!form.bncd) return "은행/증권을 선택해주세요.";
@@ -158,6 +169,7 @@ export default function TradePage() {
     };
 
     // 등록 저장
+    /** 입력값을 확인하고 거래 데이터를 등록한다. */
     const save = async () => {
         const errorMsg = validateForm();
         if (errorMsg) {
@@ -180,6 +192,7 @@ export default function TradePage() {
     };
 
     // 삭제
+    /** 식별한 거래 데이터를 삭제한다. */
     const remove = async (id) => {
         const ok = confirm("삭제하시겠습니까?");
         if (!ok) return;
@@ -195,6 +208,7 @@ export default function TradePage() {
     };
 
     // 초기화
+    /** 거래 입력 또는 검색 상태를 초기화한다. */
     const reset = async () => {
         if (!confirm("데이터 전체를 리셋하시겠습니까?")) return;
         try {
@@ -216,20 +230,24 @@ export default function TradePage() {
     // 테이블 헤더 명세 (trade_no 대신 가상 순번 row_index 바인딩)
     const tableHeaders = [
         { key: "row_index", label: "순번" },
-        { key: "dlngymd"
-        , label: "거래일자" 
-        , render: (val) => val && val.length === 8 ? val.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : val
+        {
+            key: "dlngymd",
+            label: "거래일자",
+            /** YYYYMMDD 거래일을 화면 표시용 날짜로 변환한다. */
+            render: (val) => val && val.length === 8 ? val.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : val,
         },
         { key: "bnnm", label: "은행/증권명" },
         { key: "stcknm", label: "종목명" },
         { 
             key: "dlngamt", 
             label: "거래금액",
+            /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
             render: (val) => val ? Number(val).toLocaleString() : "0"
         },
         { 
             key: "clsf", 
             label: "구분",
+            /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
             render: (val) => {
                 if (val === "3") return "일반계좌";
                 if (val === "2") return "퇴직연금";
@@ -240,11 +258,13 @@ export default function TradePage() {
         { 
             key: "byngyn", 
             label: "매수여부",
+            /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
             render: (val) => (val === "Y" ? "매수" : "매도")
         },
         { 
             key: "stckcnt", 
             label: "주식수",
+            /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
             render: (val) => val ? Number(val).toLocaleString() : "0"
         }
     ];

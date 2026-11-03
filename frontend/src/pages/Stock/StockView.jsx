@@ -1,3 +1,7 @@
+/**
+ * Stock 화면의 사용자 인터페이스를 렌더링한다.
+ */
+
 import { useEffect, useRef } from "react";
 import {
   CrudButtons,
@@ -22,6 +26,10 @@ const USE_OPTIONS = [
   { value: "N", label: "미사용" },
 ];
 
+/**
+ * 종목의 검색, 등록·수정 및 목록 화면을 렌더링한다.
+ * @param {object} props 종목 데이터와 검색·저장 핸들러
+ */
 export default function StockView({
   nations,
   form,
@@ -64,6 +72,7 @@ export default function StockView({
     registerSectionRef.current.querySelector("select, input")?.focus();
   }, [editingId]);
 
+  /** 주식 화면의 사용자 동작을 처리한다. */
   const handleFormChange =
     (field, convert) =>
     (e) => {
@@ -90,7 +99,6 @@ export default function StockView({
     <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
       <h2>주식 관리</h2>
 
-      {/* 검색 */}
       <div className="m3-card search-section" style={{ order: 2 }}>
         <h3>주식 검색</h3>
 
@@ -179,7 +187,6 @@ export default function StockView({
         </div>
       </div>
 
-      {/* 등록 */}
       <div ref={registerSectionRef} className="m3-card register-section" style={{ order: 1 }}>
         <h3>{editingId ? "주식 수정" : "주식 등록"}</h3>
 
@@ -236,7 +243,6 @@ export default function StockView({
         </div>
       </div>
 
-      {/* 목록 */}
       <div className="m3-card result-section" style={{ order: 3 }}>
         <div className="table-header-panel">
           <h3>주식 목록 (총 {total}건 / {page}페이지)</h3>

@@ -1,9 +1,14 @@
+/**
+ * 배당 API 요청 함수를 제공한다.
+ */
+
 import axiosInstance from "../axiosInstance";
 
 const PATH = "/dividend";
 
 export const dividendsService = {
 
+    /** 배당 데이터를 조회하거나 불러온다. */
     getDividends: (
         page = 1,
         size = 10,
@@ -24,9 +29,7 @@ export const dividendsService = {
         }),
 
 
-    // ===========================
-    // 월별 차트 조회
-    // ===========================
+    /** 배당 데이터를 조회하거나 불러온다. */
     getMonthlyChart: (
         year = "",
         month = "",
@@ -42,22 +45,25 @@ export const dividendsService = {
             },
         }),
 
+    /** 입력값을 확인하고 배당 데이터를 등록한다. */
     createDividend: (data) =>
         axiosInstance.post(PATH, data),
 
+    /** 선택한 배당 데이터를 수정한다. */
     updateDividend: (data) =>
         axiosInstance.put(`${PATH}/update`, data),
 
+    /** 식별한 배당 데이터를 삭제한다. */
     deleteDividend: (id) =>
         axiosInstance.delete(`${PATH}/${id}`),
 
+    /** 배당 입력 또는 검색 상태를 초기화한다. */
     resetDividend: () =>
         axiosInstance.delete(`${PATH}/reset`),
-    // ⭕ dividendApi.js 의 uploadDividendFile 함수 구조
+    /** 배당 파일 작업을 처리한다. */
     uploadDividendFile: (file, dlngymd, alctndlngdsctn_no, filenm = "") => { 
         const formData = new FormData();
         
-        // 💡 파일이 있을 때만 딱 한 번만 append 합니다.
         if (file) {
             formData.append("file", file);
         }
@@ -68,7 +74,7 @@ export const dividendsService = {
             formData.append("filenm", filenm);
         }
         return axiosInstance.post(
-            `${PATH}/upload`, // axiosInstance 기본 경로가 잡혀있다면 이렇게, 안 잡혀있다면 전체 주소 작성
+            `${PATH}/upload`,
             formData,
             {
                 headers: {

@@ -1,3 +1,7 @@
+/**
+ * Calendar 화면의 사용자 인터페이스를 렌더링한다.
+ */
+
 import "../../styles/calendar.css";
 
 const WEEK_DAYS = [
@@ -10,6 +14,10 @@ const WEEK_DAYS = [
   "토",
 ];
 
+/**
+ * 선택한 월의 배당 일정과 날짜별 내역을 표시한다.
+ * @param {object} props 월별 달력 셀, 선택 날짜 및 배당 데이터
+ */
 export default function CalendarView({
   year,
   month,
@@ -30,6 +38,7 @@ export default function CalendarView({
   selectedDividends,
   currentMonthDividends,
 }) {
+  /** 달력 표시 월을 이동하고 선택 날짜를 초기화한다. */
   const moveMonth = (diff) => {
     setCurrent(new Date(year, month + diff));
     setSelectedDate("");
@@ -61,7 +70,6 @@ export default function CalendarView({
 
       <div className="calendar-layout">
 
-        {/* 달력 */}
         <div className="calendar-main">
           <div className="calendar-grid m3-card search-section">
 
@@ -117,10 +125,8 @@ export default function CalendarView({
           </div>
         </div>
 
-        {/* 오른쪽 */}
         <div className="calendar-side-wrapper">
 
-          {/* 선택 날짜 */}
           <div className="calendar-side m3-card">
 
             <h3>
@@ -162,7 +168,6 @@ export default function CalendarView({
 
           <br />
 
-          {/* 월 전체 */}
           <div className="calendar-side m3-card">
 
             <h3>

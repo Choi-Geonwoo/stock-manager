@@ -1,3 +1,5 @@
+"""외부 시세 API에서 현재가와 전일 종가를 조회한다."""
+
 import json
 import urllib.parse
 import urllib.request

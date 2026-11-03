@@ -1,3 +1,7 @@
+/**
+ * 배당 월별 차트와 표를 제공한다.
+ */
+
 import {
     ResponsiveContainer,
     LineChart,
@@ -11,6 +15,7 @@ import {
 import { CommonTable } from "../../components";
 import { formatCurrency } from "../../utils/comUtils";
 
+/** 배당 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function DividendChart({ monthlyTable = [], selectedYear = "", selectedMonth = "" }) {
     const normalizedRows = Array.isArray(monthlyTable)
         ? monthlyTable
@@ -99,22 +104,25 @@ export default function DividendChart({ monthlyTable = [], selectedYear = "", se
             ? `${selectedMonthText}월 연도별 배당금 추이`
             : "연도별 배당금 추이";
 
+    /** 통화에 맞춰 배당 금액을 표 셀에 표시할 문자열로 변환한다. */
+    const renderCurrency = (value, row) => formatCurrency(value, row.currency);
+
     const headers = [
         { label: "년도", key: "dlngymd" },
         { label: "통화", key: "currency" },
-        { label: "1월", key: "jan", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "2월", key: "feb", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "3월", key: "mar", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "4월", key: "apr", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "5월", key: "may", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "6월", key: "jun", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "7월", key: "jul", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "8월", key: "aug", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "9월", key: "sep", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "10월", key: "oct", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "11월", key: "nov", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "12월", key: "dec", render: (value, row) => formatCurrency(value, row.currency) },
-        { label: "합계", key: "total", render: (value, row) => formatCurrency(value, row.currency) },
+        { label: "1월", key: "jan", render: renderCurrency },
+        { label: "2월", key: "feb", render: renderCurrency },
+        { label: "3월", key: "mar", render: renderCurrency },
+        { label: "4월", key: "apr", render: renderCurrency },
+        { label: "5월", key: "may", render: renderCurrency },
+        { label: "6월", key: "jun", render: renderCurrency },
+        { label: "7월", key: "jul", render: renderCurrency },
+        { label: "8월", key: "aug", render: renderCurrency },
+        { label: "9월", key: "sep", render: renderCurrency },
+        { label: "10월", key: "oct", render: renderCurrency },
+        { label: "11월", key: "nov", render: renderCurrency },
+        { label: "12월", key: "dec", render: renderCurrency },
+        { label: "합계", key: "total", render: renderCurrency },
     ];
 
     return (

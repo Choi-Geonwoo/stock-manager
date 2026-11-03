@@ -1,3 +1,5 @@
+"""은행·증권 관련 HTTP 요청을 처리하는 API 라우트를 제공한다."""
+
 import pandas as pd
 
 from datetime import datetime
@@ -5,16 +7,22 @@ from fastapi import APIRouter, UploadFile, File
 
 from database import get_conn
 from schemas import BankCreate
-from sql.bank_sql import *
+from sql.bank_sql import (
+    COUNT_BANK,
+    DELETE_BANK,
+    INSERT_BANK,
+    RESET_BANK,
+    SEARCH_BANK,
+    SELECT_BANKS,
+)
+from utils.reference_data import insert_unique_master_data
 from utils.utils import clean_filter
 
 router = APIRouter()
 
 
-# =========================================================
-# 공통 저장 함수
-# =========================================================
 def insert_bank(cur, data: BankCreate, suffix: str = ""):
+    """은행 코드를 중복 검사해 등록하며, 업로드 행 번호로 생성 키를 구분한다."""
 
     custom_key = datetime.now().strftime(
         "%Y%m%d_%H%M%S_%f"
@@ -23,37 +31,20 @@ def insert_bank(cur, data: BankCreate, suffix: str = ""):
     if suffix:
         custom_key = f"{custom_key}_{suffix}"
 
-    cur.execute(
-        COUNT_BANK,
-        (data.bncd,)
+    return insert_unique_master_data(
+        cur,
+        key=custom_key,
+        code=data.bncd,
+        name=data.bnnm,
+        useyn=data.useyn,
+        count_query=COUNT_BANK,
+        insert_query=INSERT_BANK,
     )
 
-    if cur.fetchone()["count"] > 0:
-        return {
-            "result": "fail",
-            "message": f"{data.bncd} 이미 존재"
-        }
 
-    cur.execute(
-        INSERT_BANK,
-        (
-            custom_key,
-            clean_filter(data.bncd),
-            clean_filter(data.bnnm),
-            clean_filter(data.useyn)
-        )
-    )
-
-    return {
-        "result": "success"
-    }
-
-
-# =========================================================
-# 등록
-# =========================================================
 @router.post("/bank")
 def create_bank(data: BankCreate):
+    """은행 정보를 단건 등록하고 중복·DB 오류를 결과로 반환한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -91,11 +82,9 @@ def create_bank(data: BankCreate):
         conn.close()
 
 
-# =========================================================
-# 전체조회
-# =========================================================
 @router.get("/bank")
 def get_banks():
+    """삭제되지 않은 은행·증권 목록을 조회한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -121,9 +110,6 @@ def get_banks():
         conn.close()
 
 
-# =========================================================
-# 검색
-# =========================================================
 @router.get("/bank/search")
 def search_bank(
     field: str = "",
@@ -132,6 +118,7 @@ def search_bank(
     bnnm: str = "",
     useyn: str = ""
 ):
+    """코드·이름·사용 여부와 선택 키워드로 은행·증권을 검색한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -215,11 +202,9 @@ def search_bank(
         conn.close()
 
 
-# =========================================================
-# 삭제
-# =========================================================
 @router.delete("/bank/{bank_id}")
 def delete_bank(bank_id: str):
+    """식별자로 은행·증권 항목을 삭제한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -253,11 +238,9 @@ def delete_bank(bank_id: str):
         conn.close()
 
 
-# =========================================================
-# 초기화
-# =========================================================
 @router.delete("/bank/reset")
 def reset_bank():
+    """은행·증권 목록을 초기화한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -290,13 +273,11 @@ def reset_bank():
         conn.close()
 
 
-# =========================================================
-# 엑셀 업로드
-# =========================================================
 @router.post("/bank/excel/upload")
 async def upload_bank_excel(
     file: UploadFile = File(...)
 ):
+    """필수 열과 중복 코드를 확인하며 은행 정보를 엑셀에서 등록한다."""
 
     conn = get_conn()
     cur = conn.cursor()

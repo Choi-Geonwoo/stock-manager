@@ -1,3 +1,7 @@
+/**
+ * 재사용 가능한 선형 차트 컴포넌트를 제공한다.
+ */
+
 import {
     ResponsiveContainer,
     LineChart,
@@ -5,9 +9,13 @@ import {
     XAxis,
     YAxis,
     Tooltip,
-    CartesianGrid // 추가
+    CartesianGrid
 } from "recharts";
 
+/**
+ * 전달받은 데이터와 키 설정으로 공통 선형 차트를 렌더링한다.
+ * @param {object} props 차트 제목, 데이터, 축 키와 표시 옵션
+ */
 export default function CommonLineChart({
     title,
     data,
@@ -15,7 +23,7 @@ export default function CommonLineChart({
     dataKey = "value",
     color = "#10b981",
     height = 350,
-    showDots = true // 데이터 포인트 표시 여부
+    showDots = true
 }) {
     return (
         <div className="m3-card">
@@ -23,11 +31,11 @@ export default function CommonLineChart({
 
             <ResponsiveContainer width="100%" height={height}>
                 <LineChart data={data} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} /> {/* 배경 격자 */}
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis 
-                        dataKey={xKey} 
-                        tick={{ fontSize: 12 }} 
-                        interval="preserveStartEnd" // 데이터가 많을 때 축 라벨 생략
+                        dataKey={xKey}
+                        tick={{ fontSize: 12 }}
+                        interval="preserveStartEnd"
                     />
                     <YAxis tick={{ fontSize: 12 }} />
                     <Tooltip />
@@ -36,8 +44,8 @@ export default function CommonLineChart({
                         dataKey={dataKey}
                         stroke={color}
                         strokeWidth={2}
-                        dot={showDots} // 데이터 포인트 개별 제어
-                        activeDot={{ r: 6 }} // 강조 효과
+                        dot={showDots}
+                        activeDot={{ r: 6 }}
                     />
                 </LineChart>
             </ResponsiveContainer>

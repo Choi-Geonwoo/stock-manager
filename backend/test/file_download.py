@@ -1,3 +1,5 @@
+"""외부 데이터베이스 파일 다운로드 점검 기능을 제공한다."""
+
 import os
 import oracledb
 
@@ -15,6 +17,7 @@ BASE_DOWNLOAD_DIR = os.path.abspath(
 
 
 def download_blob_files():
+    """데이터베이스의 파일 데이터를 지정한 경로에 내려받는다."""
     connection = None
     cursor = None
     

@@ -1,14 +1,25 @@
-from typing import Optional # ✅ typing에서 가져와야 합니다.
+"""배당 관련 HTTP 요청을 처리하는 API 라우트를 제공한다."""
+
+from typing import Optional
 from fastapi import APIRouter, UploadFile, File, Form
 from database import get_conn
 from schemas import DividendCreate, DividendUpdate
-from sql.dividend_sql import *
-from sql.fileinfo_sql import COUNT_FILEINFO, UPDATE_FILEINFO, INSERT_FILEINFO # 👈 새로 만든 파일 SQL 임포트
+from sql.dividend_sql import (
+    COUNT_DIVIDEND,
+    COUNT_TOTAL_DIVIDENDS,
+    DELETE_DIVIDEND,
+    INSERT_DIVIDEND,
+    RESET_DIVIDEND,
+    SELECT_DIVIDENDS,
+    SELECT_MONTHLY,
+    UPDATE_DIVIDEND,
+)
+from sql.fileinfo_sql import COUNT_FILEINFO, UPDATE_FILEINFO, INSERT_FILEINFO
 
 from datetime import datetime
 from utils.utils import clean_filter
 import os
-import uuid  # 💡 UUID 생성을 위해 상단에 추가
+import uuid
 
 router = APIRouter()
 
@@ -21,14 +32,12 @@ os.makedirs(
 
 
 def _normalize_date(value: Optional[str]) -> str:
+    """날짜 입력에서 구분자를 제거해 DB 저장 형식으로 정규화한다."""
     if value is None:
         return ""
     return str(value).replace("-", "").replace("/", "")
 
 
-# =========================================================
-# 파일 업로드
-# =========================================================
 @router.post("/dividend/upload")
 async def upload_file(
     dlngymd: str = Form(...),
@@ -36,7 +45,7 @@ async def upload_file(
     file: Optional[UploadFile] = File(None),
     filenm: Optional[str] = Form(None), 
 ):
-    # 💡 1. 파일이 존재하는 경우에만 물리 파일 저장
+    """배당 첨부 파일을 저장하고 파일 정보를 등록하거나 갱신한다."""
     file_path = None
     filename_to_save = None
 
@@ -60,12 +69,11 @@ async def upload_file(
     if not filename_to_save and filenm:
         filename_to_save = os.path.basename(filenm)
 
-    # 💡 2. 데이터베이스 로직
     conn = get_conn()
     cur = conn.cursor()
     
     try:
-        # 파일이 새로 업로드되지 않았다면 기존 DB 내용 유지 혹은 filenm 전달값 사용
+        # 요청에 첨부 정보가 없으면 기존 파일 레코드를 덮어쓰지 않는다.
         if not filename_to_save:
             return {"result": "success", "message": "파일 없음, 정보만 유지"}
 
@@ -90,9 +98,6 @@ async def upload_file(
         conn.close()
 
 
-# =========================================================
-# 전체 조회
-# =========================================================
 @router.get("/dividend")
 def get_dividends(
     page: int = 1,
@@ -102,6 +107,7 @@ def get_dividends(
     bank: str = "",
     stock: str = ""
 ):
+    """필터 조건과 페이지 정보로 배당 내역을 조회한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -119,7 +125,6 @@ def get_dividends(
             clean_filter(stock),
         )
         print(f"DEBUG: params={params}")
-        # 전체 건수
         cur.execute(
             COUNT_TOTAL_DIVIDENDS,
             params
@@ -129,7 +134,6 @@ def get_dividends(
 
         offset = (page - 1) * size
 
-        # 목록 조회
         cur.execute(
             SELECT_DIVIDENDS,
             (
@@ -165,83 +169,11 @@ def get_dividends(
         conn.close()
 
 
-# # =========================================================
-# # 검색
-# # =========================================================
-# @router.get("/dividend/search")
-# def search_dividend(
-#     year: str = "",
-#     month: str = "",
-#     bank: str = "",
-#     stock: str = ""
-# ):
-
-#     conn = get_conn()
-#     cur = conn.cursor()
-
-#     try:
-
-#         sql = SELECT_DIVIDENDS
-#         params = []
-
-#         if year:
-#             sql += """
-#             AND substring(
-#                 alctndlngdsctn.dlngymd,
-#                 1,
-#                 4
-#             ) = %s
-#             """
-#             params.append(year)
-
-#         if month:
-#             sql += """
-#             AND substring(
-#                 alctndlngdsctn.dlngymd,
-#                 6,
-#                 2
-#             ) = %s
-#             """
-#             params.append(
-#                 month.zfill(2)
-#             )
-
-#         if bank:
-#             sql += """
-#             AND bninfr.bnnm = %s
-#             """
-#             params.append(bank)
-
-#         if stock:
-#             sql += """
-#             AND stckinfo.stcknm = %s
-#             """
-#             params.append(stock)
-
-#         sql += """
-#         ORDER BY alctndlngdsctn.dlngymd DESC
-#         """
-
-#         cur.execute(
-#             sql,
-#             tuple(params)
-#         )
-
-#         return cur.fetchall()
-
-#     finally:
-
-#         cur.close()
-#         conn.close()
-
-
-# =========================================================
-# 등록
-# =========================================================
 @router.post("/dividend")
 def create_dividend(
     data: DividendCreate
 ):
+    """배당 내역을 등록하고 새 식별자를 반환한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -303,13 +235,11 @@ def create_dividend(
         conn.close()
 
 
-# =========================================================
-# 수정
-# =========================================================
 @router.put("/dividend/update")
 def update_dividend(
     data: DividendUpdate
 ):
+    """식별자에 해당하는 배당 내역과 첨부 정보를 수정한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -351,13 +281,11 @@ def update_dividend(
         conn.close()
 
 
-# =========================================================
-# 삭제
-# =========================================================
 @router.delete("/dividend/{id}")
 def delete_dividend(
     id: str
 ):
+    """식별자에 해당하는 배당 내역을 삭제한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -390,11 +318,9 @@ def delete_dividend(
         conn.close()
 
 
-# =========================================================
-# 초기화
-# =========================================================
 @router.delete("/dividend/reset")
 def reset_dividend():
+    """배당 내역을 전체 초기화한다."""
 
     conn = get_conn()
     cur = conn.cursor()
@@ -428,9 +354,6 @@ def reset_dividend():
 
 
 
-# =========================================================
-# 월별 차트 조회
-# =========================================================
 @router.get("/dividend/monthly")
 def get_dividend_monthly(
     year: str = "",
@@ -438,6 +361,7 @@ def get_dividend_monthly(
     bank: str = "",
     stock: str = ""
 ):
+    """연도·월·은행·종목 조건으로 월별 배당 데이터를 조회한다."""
     conn = get_conn()
     cur = conn.cursor()
 

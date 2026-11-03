@@ -1,0 +1,41 @@
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+
+@theme inline {
+  --color-background: var(--asset-background);
+  --color-foreground: var(--asset-foreground);
+  --color-card: var(--asset-card);
+  --color-card-foreground: var(--asset-card-foreground);
+  --color-primary: var(--asset-primary);
+  --color-primary-foreground: var(--asset-primary-foreground);
+  --color-secondary: var(--asset-secondary);
+  --color-secondary-foreground: var(--asset-secondary-foreground);
+  --color-muted: var(--asset-muted);
+  --color-muted-foreground: var(--asset-muted-foreground);
+  --color-accent: var(--asset-accent);
+  --color-accent-foreground: var(--asset-accent-foreground);
+  --color-destructive: var(--asset-destructive);
+  --color-border: var(--asset-border);
+  --color-input: var(--asset-input);
+  --color-ring: var(--asset-ring);
+}
+
+.asset-input-page {
+  --asset-background: #ffffff;
+  --asset-foreground: #18181b;
+  --asset-card: #ffffff;
+  --asset-card-foreground: #18181b;
+  --asset-primary: #18181b;
+  --asset-primary-foreground: #fafafa;
+  --asset-secondary: #f4f4f5;
+  --asset-secondary-foreground: #27272a;
+  --asset-muted: #f4f4f5;
+  --asset-muted-foreground: #71717a;
+  --asset-accent: #f4f4f5;
+  --asset-accent-foreground: #18181b;
+  --asset-destructive: #dc2626;
+  --asset-border: #e4e4e7;
+  --asset-input: #e4e4e7;
+  --asset-ring: #a1a1aa;
+  color: var(--asset-foreground);
+}

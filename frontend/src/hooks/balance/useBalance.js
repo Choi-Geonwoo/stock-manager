@@ -1,15 +1,21 @@
+/**
+ * 잔고 화면의 상태와 사용자 동작을 관리한다.
+ */
+
 import { useEffect, useState } from "react";
 import { balanceApi } from "../../api/balance/balanceApi";
 import { dividendsService } from "../../api/dividend/dividendApi";
 import { tradeService } from "../../api/trade/tradeApi";
 import { normalizeList } from "../../utils/comUtils";
 
+/** 잔고 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function useBalance() {
 
     const [balanceList, setBalanceList] = useState([]);
     const [dividendRecoveryByStock, setDividendRecoveryByStock] = useState([]);
     const [loading, setLoading] = useState(false);
 
+    /** 잔고 데이터를 조회하거나 불러온다. */
     const getBalanceList = async () => {
 
         setLoading(true);

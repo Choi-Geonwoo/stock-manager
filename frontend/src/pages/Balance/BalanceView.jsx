@@ -1,4 +1,8 @@
-import { useMemo, useState } from "react";
+/**
+ * Balance 화면의 사용자 인터페이스를 렌더링한다.
+ */
+
+import { useMemo, useState, useEffect } from "react";
 import {
     Bar,
     BarChart,
@@ -11,24 +15,45 @@ import {
 import CommonTable from "../../components/CommonTable";
 import CommonExcelDownloadButton from "../../components/excel/CommonExcelDownloadButton";
 import CommonModal from "../../components/CommonModal";
-import { formatCurrency } from "../../utils/comUtils";
+import { formatCurrency, formatCurrencyToKRW } from "../../utils/comUtils";
+import { getLatestExchangeRate } from "../../api/stock-price/stockPriceApi";
 
+/** 잔고 기능의 is korean listed stock 동작을 처리한다. */
 const isKoreanListedStock = (row) => {
     const stockName = String(row?.stcknm || "");
     return row?.ntnnm === "한국" || /^(TIGER|KODEX|ACE|PLUS)\b/.test(stockName);
 };
 
+/**
+ * 잔고 요약과 종목별 배당·보유 상세를 표시한다.
+ * @param {object} props 잔고 데이터와 표 작업 콜백
+ */
 export default function BalanceView({
     balanceList,
     loading,
     dividendRecoveryByStock = []
 }) {
     const [searchTerm, setSearchTerm] = useState("");
-    const [countryFilter, setCountryFilter] = useState("all");
-    const [sortBy, setSortBy] = useState("country");
-    const [selectedStock, setSelectedStock] = useState(null);
+        const [countryFilter, setCountryFilter] = useState("all");
+        const [sortBy, setSortBy] = useState("country");
+        const [selectedStock, setSelectedStock] = useState(null);
+        const [exchangeRate, setExchangeRate] = useState(1);
 
-    const headers = [
+        useEffect(() => {
+            const fetchExchangeRate = async () => {
+                try {
+                    const res = await getLatestExchangeRate("USD", "KRW");
+                    if (res.data?.rate != null) {
+                        setExchangeRate(Number(res.data.rate));
+                    }
+                } catch (err) {
+                    console.error("환율 조회 실패", err);
+                }
+            };
+            fetchExchangeRate();
+        }, []);
+
+        const headers = [
         {
             key: "ntnnm",
             label: "국가"
@@ -51,22 +76,26 @@ export default function BalanceView({
         },
         {
             key: "current_price",
-            label: "현재가",
-            render: (value, row) => value == null ? "미조회" : formatCurrency(value, row.ntnnm)
+                        label: "현재가",
+                        /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. 해외 국가인 경우 환율 적용하여 KRW로 표시한다. */
+                        render: (value, row) => value == null ? "미조회" : formatCurrencyToKRW(value, row.ntnnm, exchangeRate)
         },
         {
             key: "avg_dlngamt",
             label: "평균 배당금",
+            /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
             render: (value, row) => formatCurrency(value, row.ntnnm)
         },
         {
             key: "sum_dlngamt",
             label: "누적 배당금",
+            /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
             render: (value, row) => formatCurrency(value, row.ntnnm)
         },
         {
             key: "recovery_rate",
             label: "회수율",
+            /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
             render: (_value, row) => {
                 const recovery = dividendRecoveryByStock.find(
                     ({ country, stockName }) =>
@@ -80,35 +109,35 @@ export default function BalanceView({
         }
     ];
 
-    const summary = useMemo(() => {
-        const safeList = Array.isArray(balanceList) ? balanceList : [];
+        const summary = useMemo(() => {
+            const safeList = Array.isArray(balanceList) ? balanceList : [];
 
-        const totalHoldingCount = safeList.reduce((sum, row) => sum + Number(row.balance || 0), 0);
-        const dividendByCountry = safeList.reduce((result, row) => {
-            const country = row.ntnnm || "기타";
-            if (!result[country]) {
-                result[country] = { total: 0, averageTotal: 0, count: 0 };
-            }
+            const totalHoldingCount = safeList.reduce((sum, row) => sum + Number(row.balance || 0), 0);
+            const dividendByCountry = safeList.reduce((result, row) => {
+                const country = row.ntnnm || "기타";
+                if (!result[country]) {
+                    result[country] = { total: 0, averageTotal: 0, count: 0 };
+                }
 
-            result[country].total += Number(row.sum_dlngamt || 0);
-            result[country].averageTotal += Number(row.avg_dlngamt || 0);
-            result[country].count += 1;
-            return result;
-        }, {});
+                result[country].total += Number(row.sum_dlngamt || 0);
+                result[country].averageTotal += Number(row.avg_dlngamt || 0);
+                result[country].count += 1;
+                return result;
+            }, {});
 
-        const dividendSummaries = Object.entries(dividendByCountry).map(([country, values]) => ({
-            country,
-            total: values.total,
-            average: values.count > 0 ? values.averageTotal / values.count : 0,
-        }));
-        const countryCount = new Set(safeList.map((row) => row.ntnnm).filter(Boolean)).size;
+            const dividendSummaries = Object.entries(dividendByCountry).map(([country, values]) => ({
+                country,
+                total: values.total,
+                average: values.count > 0 ? values.averageTotal / values.count : 0,
+            }));
+            const countryCount = new Set(safeList.map((row) => row.ntnnm).filter(Boolean)).size;
 
-        return {
-            totalHoldingCount,
-            dividendSummaries,
-            countryCount
-        };
-    }, [balanceList]);
+            return {
+                totalHoldingCount,
+                dividendSummaries,
+                countryCount
+            };
+        }, [balanceList]);
 
     const stockDividendData = useMemo(() => {
         const safeList = Array.isArray(balanceList) ? balanceList : [];
@@ -347,7 +376,7 @@ export default function BalanceView({
                             <strong>{Number(selectedStock.sell_cnt || 0).toLocaleString()}주</strong>
                         </div>
                         <div className="detail-row">
-                            <span>현재 보유 수량</span>
+                            <span>보유 수량</span>
                             <strong>{Number(selectedStock.balance || 0).toLocaleString()}주</strong>
                         </div>
                         <div className="detail-row">

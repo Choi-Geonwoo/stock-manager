@@ -1,3 +1,7 @@
+/**
+ * 헤더와 행 데이터로 표를 렌더링하고 선택적인 행 작업을 연결한다.
+ * @param {object} props 헤더, 행 및 수정·삭제·행 선택 콜백
+ */
 export default function CommonTable({
     headers = [],
     rows = [],
@@ -6,11 +10,11 @@ export default function CommonTable({
     onEdit,
     onRowClick
 }) {
-    // 특정 화면의 도메인(매수/매도) 필터를 제거하고 안전한 문자열 변환만 유지
+    /** 공통 기능의 render value 동작을 처리한다. */
     const renderValue = (value) => {
         if (value === null || value === undefined) return "";
-        
-        // 💡 리액트 자식 에러 방지용 안전장치: 혹시라도 객체가 들어오면 문자열로 강제 변환하거나 빈 값을 줍니다.
+
+        // React 자식으로 객체를 렌더링할 수 없어 빈 셀로 처리하고 진단 로그를 남긴다.
         if (typeof value === "object") {
             console.error("CommonTable 에러: 렌더링하려는 값은 객체일 수 없습니다.", value);
             return ""; 
@@ -52,7 +56,6 @@ export default function CommonTable({
                                 >
                                     {headers.map((header, hIdx) => (
                                         <td key={`${header.key}_${hIdx}`}>
-                                            {/* 💡 각 헤더에 custom 렌더러 함수가 있다면 그걸 쓰고, 없으면 기본값 출력 */}
                                             {header.render 
                                                 ? header.render(row[header.key], row) 
                                                 : renderValue(row[header.key])

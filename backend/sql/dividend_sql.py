@@ -1,3 +1,5 @@
+"""배당 기능에서 사용하는 SQL 문장을 정의한다."""
+
 INSERT_DIVIDEND = """
 INSERT INTO alctndlngdsctn
 (alctndlngdsctn_no, bncd, stcktea,

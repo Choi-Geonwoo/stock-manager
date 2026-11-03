@@ -1,3 +1,7 @@
+/**
+ * 재사용 가능한 막대 차트 컴포넌트를 제공한다.
+ */
+
 import {
     ResponsiveContainer,
     BarChart,
@@ -9,9 +13,10 @@ import {
     Cell
 } from "recharts";
 
-// 기본 색상 팔레트 설정
-const DEFAULT_COLORS = ["#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#f43f5e"];
-
+/**
+ * 데이터와 키 설정을 받아 공통 막대 차트를 렌더링한다.
+ * @param {object} props 차트 제목, 데이터 및 표시 옵션
+ */
 export default function CommonBarChart({
     title,
     data,
@@ -19,7 +24,7 @@ export default function CommonBarChart({
     dataKey = "value",
     color = "#4f46e5",
     height = 350,
-    barSize = 30 // 막대 너비 고정
+    barSize = 30
 }) {
     return (
         <div className="m3-card">
@@ -39,7 +44,7 @@ export default function CommonBarChart({
                         dataKey={dataKey} 
                         fill={color} 
                         barSize={barSize}
-                        radius={[4, 4, 0, 0]} // 막대 상단 둥글게
+                        radius={[4, 4, 0, 0]}
                     >
                         {data.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.fill || color} />

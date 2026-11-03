@@ -1,3 +1,7 @@
+/**
+ * Dashboard 화면의 데이터 흐름과 사용자 동작을 연결한다.
+ */
+
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
 
@@ -17,6 +21,7 @@ import { dividendsService } from "../../api/dividend/dividendApi";
 import { stockService } from "../../api/stock/stockApi";
 import { nationService } from "../../api/nation/nationApi";
 
+/** 대시보드 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function DashboardPage() {
 
     const [monthlyData, setMonthlyData] = useState([]);
@@ -31,6 +36,7 @@ export default function DashboardPage() {
         load();
     }, []);
 
+    /** 대시보드 데이터를 조회하거나 불러온다. */
     const load = async () => {
 
         try {

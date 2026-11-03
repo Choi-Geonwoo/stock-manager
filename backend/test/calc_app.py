@@ -1,8 +1,12 @@
+"""Tkinter 기반 사칙연산 계산기 테스트 앱을 제공한다."""
+
 import tkinter as tk
 from tkinter import ttk
 
 class CalcApp:
+    """사칙연산 입력과 결과를 관리하는 계산기 창."""
     def __init__(self, root):
+        """계산기 창과 입력 상태를 초기화한다."""
         self.root = root
         self.root.title("행 추가 사칙연산 프로그램")
         self.root.geometry("650x400")
@@ -30,6 +34,7 @@ class CalcApp:
 
     def add_row(self):
         # 하나의 행을 감쌀 프레임
+        """선택한 연산자와 숫자를 입력 줄에 추가한다."""
         row_frame = ttk.Frame(self.rows_frame)
         row_frame.pack(fill=tk.X, pady=5)
         
@@ -76,11 +81,13 @@ class CalcApp:
 
     def delete_row(self, frame, row_data):
         # 화면에서 제거
+        """선택된 입력 줄을 계산기에서 제거한다."""
         frame.destroy()
         # 리스트에서 제거
         self.rows.remove(row_data)
 
     def calculate(self, row):
+        """입력된 수식의 계산 결과를 표시한다."""
         try:
             # 입력값 가져오기 (비어있으면 계산 안 함)
             val1_str = row["num1"].get().strip()

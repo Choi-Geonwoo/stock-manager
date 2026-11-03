@@ -1,3 +1,7 @@
+/**
+ * 공통 모달 컴포넌트를 제공한다.
+ */
+
 export default function CommonModal({
     open,
     title,

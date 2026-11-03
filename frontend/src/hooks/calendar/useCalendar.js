@@ -1,6 +1,11 @@
+/**
+ * 배당 달력 화면의 상태와 사용자 동작을 관리한다.
+ */
+
 import { useEffect, useMemo, useState } from "react";
 import { calendarService } from "../../api/calendar/calendarApi";
 
+/** 배당 달력 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export function useCalendar() {
   const [dividends, setDividends] = useState([]);
   const [selectedDate, setSelectedDate] = useState("");
@@ -19,6 +24,7 @@ export function useCalendar() {
     load();
   }, [yyyymm]);
 
+  /** 배당 달력 데이터를 조회하거나 불러온다. */
   const load = async () => {
     try {
       const res = await calendarService.getCalendar(yyyymm);
@@ -44,6 +50,7 @@ export function useCalendar() {
   // ==========================
   // 날짜 변환
   // ==========================
+  /** 배당 달력 값을 화면 표시 형식으로 변환한다. */
   const formatApiDate = (value) => {
     if (!value) return "";
 
@@ -56,6 +63,7 @@ export function useCalendar() {
     return str;
   };
 
+  /** 배당 달력 값을 화면 표시 형식으로 변환한다. */
   const formatDateStr = (day) => {
     if (!day) return "";
 
@@ -81,6 +89,7 @@ export function useCalendar() {
   // ==========================
   // 해당 날짜 배당
   // ==========================
+  /** 배당 달력 데이터를 조회하거나 불러온다. */
   const getDividend = (day) => {
     const date = formatDateStr(day);
 
@@ -108,6 +117,7 @@ export function useCalendar() {
   // ==========================
   // 통화
   // ==========================
+  /** 국가 코드에 해당하는 통화 기호를 반환한다. */
   const getCurrencySymbol = (ntncd) => {
     switch (ntncd?.toUpperCase()) {
       case "US":
@@ -125,6 +135,7 @@ export function useCalendar() {
     }
   };
 
+  /** 배당 달력 값을 화면 표시 형식으로 변환한다. */
   const formatCurrency = (amount, ntncd) => {
     const symbol = getCurrencySymbol(ntncd);
     const value = Number(amount ?? 0).toLocaleString();

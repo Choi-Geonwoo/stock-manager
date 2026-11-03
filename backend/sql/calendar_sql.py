@@ -1,3 +1,5 @@
+"""배당 달력 기능에서 사용하는 SQL 문장을 정의한다."""
+
 SELECT_CALENDAR = """
 SELECT
      b.bnnm,

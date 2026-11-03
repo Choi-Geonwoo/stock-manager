@@ -1,9 +1,14 @@
+/**
+ * 거래 화면의 상태와 사용자 동작을 관리한다.
+ */
+
 import { useEffect, useState } from "react";
 import { tradeService } from "../../api/trade/tradeApi";
 import { bankService } from "../../api/bank/bankApi";
 import { stockService } from "../../api/stock/stockApi";
 import { getTodayDateString } from "../../utils/comUtils";
 
+/** 거래 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export function useTrade() {
   const [trades, setTrades] = useState([]);
   const [banks, setBanks] = useState([]);
@@ -40,6 +45,7 @@ export function useTrade() {
     useState(initialFormState);
   const [editingId, setEditingId] = useState(null);
 
+  /** 거래 데이터를 조회하거나 불러온다. */
   const loadTrades = async (
     currentPage = 1,
     searchValues = null
@@ -87,6 +93,7 @@ export function useTrade() {
     }
   };
 
+  /** 거래 데이터를 조회하거나 불러온다. */
   const loadBanks = async () => {
     try {
       const res =
@@ -102,6 +109,7 @@ export function useTrade() {
     }
   };
 
+  /** 거래 데이터를 조회하거나 불러온다. */
   const loadStocks = async () => {
     try {
       const res =
@@ -129,6 +137,7 @@ export function useTrade() {
     loadStocks();
   }, []);
 
+  /** 현재 조건으로 거래 데이터를 검색한다. */
   const handleSearch = async () => {
     try {
       const params = {
@@ -168,6 +177,7 @@ export function useTrade() {
     }
   };
 
+  /** 현재 조건으로 거래 데이터를 검색한다. */
   const handleSearchAll =
     () => {
       setSearchForm(
@@ -176,6 +186,7 @@ export function useTrade() {
       loadTrades(1, initialSearchState);
     };
 
+  /** 입력값을 확인하고 거래 데이터를 등록한다. */
   const save = async () => {
     try {
 
@@ -209,6 +220,7 @@ export function useTrade() {
     }
   };
 
+  /** 선택한 거래 데이터를 수정한다. */
   const edit = (trade) => {
     setEditingId(trade.trade_no);
     setForm({
@@ -225,11 +237,13 @@ export function useTrade() {
     });
   };
 
+  /** 거래 입력 또는 검색 상태를 초기화한다. */
   const cancelEdit = () => {
     setEditingId(null);
     setForm(initialFormState);
   };
 
+  /** 식별한 거래 데이터를 삭제한다. */
   const remove = async (id) => {
     if (
       !window.confirm(
@@ -251,6 +265,7 @@ export function useTrade() {
     }
   };
 
+  /** 거래 입력 또는 검색 상태를 초기화한다. */
   const reset = async () => {
     if (
       !window.confirm(
@@ -285,6 +300,7 @@ export function useTrade() {
       })
     );
 
+  /** 거래 데이터를 조회하거나 불러온다. */
   const fetchAllTradesForDownload = async (searchValues = null) => {
     try {
       const activeSearch = searchValues ?? {
@@ -318,6 +334,7 @@ export function useTrade() {
   // ===============================
   // 입력값 검증
   // ===============================
+  /** 거래 기능의 validate form 동작을 처리한다. */
   const validateForm = () => {
     if (!form.dlngymd) {
       alert("거래일을 입력해주세요.");

@@ -1,3 +1,7 @@
+/**
+ * Dashboard 화면의 사용자 인터페이스를 렌더링한다.
+ */
+
 import "../../styles/dashboard.css";
 
 import {
@@ -18,6 +22,10 @@ import SectionCard from "./components/SectionCard";
 import ThisMonthByNation from "./components/ThisMonthByNation";
 import { formatCurrency } from "../../utils/comUtils";
 
+/**
+ * 자산·배당 집계 데이터를 KPI와 차트로 시각화한다.
+ * @param {object} props 요약 지표와 국가·월별 차트 데이터
+ */
 export default function DashboardView({
   countryStockDividendData = [],
   monthlyCountryDividendData = [],
@@ -85,13 +93,6 @@ export default function DashboardView({
           )}
         </KpiCard>
 
-        <KpiCard title="배당 지급 횟수 및 평균 배당금">
-          <div className="kpi-amount-list">
-            <strong>{dashboardSummary.dividendPaymentCount || 0}회</strong>
-            <strong>{formatCurrency(dashboardSummary.averageDividend || 0, "한국")}</strong>
-          </div>
-        </KpiCard>
-
         <KpiCard title="이번달 국가별 누적 배당금">
           <ThisMonthByNation items={thisMonthByNation} emptyText="이번달 배당 데이터 없음" />
         </KpiCard>
@@ -104,7 +105,7 @@ export default function DashboardView({
           ) : (
             <div style={{ width: "100%", height: 320 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={countryStockDividendData} margin={{ top: 20, right: 20, left: 10, bottom: 5 }}>
+                <BarChart data={countryStockDividendData} margin={{ top: 20, right: 20, left: 10, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} angle={-20} textAnchor="end" height={72} />
                   <YAxis yAxisId="korea" orientation="left" tick={{ fontSize: 12 }} />
@@ -116,9 +117,9 @@ export default function DashboardView({
                     ]}
                   />
                   <Legend />
-                  <Line yAxisId="korea" type="monotone" dataKey="korea" name="한국" stroke="#ef4444" strokeWidth={2.5} dot={{ r: 3 }} />
-                  <Line yAxisId="usa" type="monotone" dataKey="usa" name="미국" stroke="#2563eb" strokeWidth={2.5} dot={{ r: 3 }} />
-                </LineChart>
+                  <Bar yAxisId="korea" dataKey="korea" name="한국" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                  <Bar yAxisId="usa" dataKey="usa" name="미국" fill="#2563eb" radius={[4, 4, 0, 0]} />
+                </BarChart>
               </ResponsiveContainer>
             </div>
           )}
