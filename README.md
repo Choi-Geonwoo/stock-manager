@@ -8,6 +8,12 @@
 - Backend: FastAPI
 - Database: PostgreSQL
 
+## 백엔드 계층
+
+- `backend/routers/`: HTTP 경로, 요청 파라미터·스키마, 응답 연결
+- `backend/services/`: 도메인 업무 처리와 DB·외부 API 호출
+- `backend/sql/`: 기존 SQL 쿼리 정의
+
 ## 실행
 
 ### Backend

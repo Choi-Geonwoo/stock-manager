@@ -82,6 +82,68 @@ CREATE TABLE IF NOT EXISTS exchange_rate (
 )
 """
 
+CREATE_STOCK_PRICE_SCHEDULE = """
+CREATE TABLE IF NOT EXISTS stock_price_schedule (
+    schedule_id SMALLINT PRIMARY KEY CHECK (schedule_id = 1),
+    run_time TEXT NOT NULL DEFAULT '',
+    last_run_date DATE,
+    interval_seconds INTEGER,
+    last_run_at TIMESTAMP,
+    repeat BOOLEAN NOT NULL DEFAULT TRUE,
+    schedule_type TEXT,
+    interval_hours INTEGER,
+    run_hour INTEGER,
+    run_minute INTEGER
+)
+"""
+
+MIGRATE_STOCK_PRICE_SCHEDULE = """
+ALTER TABLE stock_price_schedule
+    ADD COLUMN IF NOT EXISTS interval_seconds INTEGER,
+    ADD COLUMN IF NOT EXISTS last_run_at TIMESTAMP,
+    ADD COLUMN IF NOT EXISTS repeat BOOLEAN NOT NULL DEFAULT TRUE,
+    ADD COLUMN IF NOT EXISTS schedule_type TEXT,
+    ADD COLUMN IF NOT EXISTS interval_hours INTEGER,
+    ADD COLUMN IF NOT EXISTS run_hour INTEGER,
+    ADD COLUMN IF NOT EXISTS run_minute INTEGER
+"""
+
+SELECT_STOCK_PRICE_SCHEDULE = """
+SELECT interval_seconds, repeat, schedule_type, interval_hours, run_hour, run_minute
+FROM stock_price_schedule
+WHERE schedule_id = 1
+"""
+
+UPSERT_STOCK_PRICE_SCHEDULE = """
+INSERT INTO stock_price_schedule (
+    schedule_id, run_time, last_run_date, interval_seconds, last_run_at,
+    repeat, schedule_type, interval_hours, run_hour, run_minute
+)
+VALUES (1, '', NULL, %s, %s, TRUE, %s, %s, %s, %s)
+ON CONFLICT (schedule_id)
+DO UPDATE SET interval_seconds = EXCLUDED.interval_seconds,
+    last_run_at = EXCLUDED.last_run_at,
+    last_run_date = NULL,
+    repeat = TRUE,
+    schedule_type = EXCLUDED.schedule_type,
+    interval_hours = EXCLUDED.interval_hours,
+    run_hour = EXCLUDED.run_hour,
+    run_minute = EXCLUDED.run_minute
+"""
+
+DELETE_STOCK_PRICE_SCHEDULE = """
+DELETE FROM stock_price_schedule
+WHERE schedule_id = 1
+"""
+
+CLAIM_STOCK_PRICE_SCHEDULE_RUN = """
+UPDATE stock_price_schedule
+SET last_run_at = %s
+WHERE schedule_id = 1
+    AND schedule_type = %s
+    AND (last_run_at IS NULL OR last_run_at < %s)
+"""
+
 INSERT_EXCHANGE_RATE = """
 INSERT INTO exchange_rate
 (exchange_rate_no, base_currency, target_currency, rate, fetched_at)
