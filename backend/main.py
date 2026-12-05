@@ -23,6 +23,7 @@ from routers.item_category import router as item_category_router
 from routers.user_institution_input import router as user_institution_input_router
 from services.stock_price_service import initialize_stock_price_schedule
 from utils.stock_price_scheduler import run_stock_price_scheduler
+from utils.upload_storage import UPLOAD_DIRECTORY
 
 env_path = Path(__file__).resolve().parent.parent / ".env"
 if env_path.exists():
@@ -67,11 +68,8 @@ app.add_middleware(
 )
 
 # 저장된 첨부 파일을 브라우저에서 미리보기 위해 정적 경로로 노출한다.
-app.mount(
-    "/uploads",
-    StaticFiles(directory="uploads"),
-    name="uploads"
-)
+UPLOAD_DIRECTORY.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIRECTORY), name="uploads")
 
 app.include_router(bank_router)
 app.include_router(nation_router)

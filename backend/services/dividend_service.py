@@ -1,9 +1,9 @@
 """배당 내역의 업무 로직을 제공한다."""
 
 import logging
-import os
 import uuid
 from datetime import datetime
+from pathlib import Path
 from typing import Optional
 
 from database import get_conn
@@ -20,9 +20,8 @@ from sql.dividend_sql import (
 )
 from sql.fileinfo_sql import COUNT_FILEINFO, INSERT_FILEINFO, UPDATE_FILEINFO
 from utils.utils import clean_filter
+from utils.upload_storage import UPLOAD_DIRECTORY
 
-UPLOAD_DIR = "uploads"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
 logger = logging.getLogger("stock_manager.dividend")
 
 
@@ -46,10 +45,10 @@ def upload_file(
     normalized_date = _normalize_date(dlngymd)
 
     if file_content is not None and original_filename:
-        folder = os.path.join(UPLOAD_DIR, normalized_date[:4], normalized_date[4:6])
-        os.makedirs(folder, exist_ok=True)
-        safe_filename = os.path.basename(original_filename)
-        file_path = os.path.join(folder, safe_filename)
+        folder = UPLOAD_DIRECTORY / normalized_date[:4] / normalized_date[4:6]
+        folder.mkdir(parents=True, exist_ok=True)
+        safe_filename = Path(original_filename).name
+        file_path = str(folder / safe_filename)
         with open(file_path, "wb") as saved_file:
             saved_file.write(file_content)
         filename_to_save = safe_filename
