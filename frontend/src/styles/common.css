@@ -1,44 +1,101 @@
 /* ==========================================================================
    1. Base Styles & Reset
    ========================================================================== */
+:root {
+    color-scheme: light;
+    --app-bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-subtle: #f8f9fd;
+    --text-primary: #18243a;
+    --text-secondary: #68758c;
+    --border-subtle: #e5eaf2;
+    --brand: #5268d8;
+    --brand-strong: #4055c5;
+    --brand-soft: #eef1ff;
+    --success: #16835d;
+    --danger: #c53b48;
+    --card-shadow: 0 2px 8px rgb(22 34 58 / 4%), 0 10px 24px rgb(22 34 58 / 3%);
+}
+
 body {
     margin: 0;
-    font-family: 'Roboto', 'Noto Sans KR', Segoe UI, sans-serif;
-    background: #f8f9fa; /* 구글 특유의 밝고 깨끗한 그레이 */
-    color: #1f1f1f;
+    font-family: Inter, 'Noto Sans KR', 'Segoe UI', sans-serif;
+    background: var(--app-bg);
+    color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
 }
 
 *, *::before, *::after {
     box-sizing: border-box;
 }
 
-/* ==========================================================================
-   2. Admin Dashboard Layout Core (어드민 화면 전체 뼈대)
-   ========================================================================== */
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    color: inherit;
+}
+
+#root {
+    min-height: 100vh;
+}
+
+/* 2. Admin Dashboard Layout Core */
 .admin-page-layout {
     display: flex;
     flex-direction: column;
-    gap: 24px; /* 구글 표준 그리드 간격 (8의 배수) */
-    padding: 32px 48px;
+    gap: 22px;
+    width: 100%;
     min-width: 0;
-    max-width: 1440px; /* 대시보드 최대 가동 범위 */
+    max-width: 1600px;
     margin: 0 auto;
+}
+
+.admin-page-layout > h2,
+.balance-page-heading h2,
+.dashboard-page > h1 {
+    margin: 0 0 2px;
+    color: #101828;
+    font-size: clamp(24px, 2.2vw, 30px);
+    font-weight: 720;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+}
+
+.balance-page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-list-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
 }
 
 /* Material 3 Elevated Card (검색창, 테이블, 등록폼 공통 카드) */
 .m3-card {
+    min-width: 0;
     background: #ffffff;
-    border-radius: 24px; /* 구글 M3의 깊은 곡률 */
-    padding: 28px;
-    box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.1), 
-                0px 1px 2px 0px rgba(0, 0, 0, 0.15);
-    transition: box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
+    border: 1px solid #e5eaf2;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 3px 12px rgb(16 24 40 / 4%);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .m3-card:hover {
-    box-shadow: 0px 2px 6px 2px rgba(0, 0, 0, 0.15), 
-                0px 1px 2px 0px rgba(0, 0, 0, 0.3);
+    border-color: #dce3ee;
+    box-shadow: 0 8px 22px rgb(16 24 40 / 7%);
 }
 
 /* 카드 내 대제목 스타일 */
@@ -51,10 +108,11 @@ body {
 }
 
 .m3-card h3 {
-    margin: 0 0 20px;
-    color: #44474e;
+    margin: 0 0 18px;
+    color: #263248;
     font-size: 16px;
-    font-weight: 500;
+    font-weight: 650;
+    letter-spacing: -0.015em;
 }
 
 /* ==========================================================================
@@ -209,21 +267,22 @@ body {
 /* 공통 입력창 컴포넌트 */
 .input, .select {
     width: 100% !important;
-    height: 48px;
-    padding: 0 16px;
-    border: 1px solid #74777f;
-    border-radius: 8px;
-    font-size: 15px;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid #d5dce7;
+    border-radius: 10px;
+    font-size: 14px;
     font-family: inherit;
-    color: #1f1f1f;
+    color: #182230;
     background-color: #ffffff;
     box-sizing: border-box;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .input:focus, .select:focus {
-    border-color: #0b57d0;
-    border-width: 2px;
+    border-color: #5278f5;
     outline: none;
+    box-shadow: 0 0 0 3px rgb(82 120 245 / 14%);
 }
 
 /* 에러 텍스트 공통 */
@@ -236,6 +295,7 @@ body {
 /* 하단 버튼 영역 정렬 패널 */
 .form-actions {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     gap: 12px;
     margin-top: 24px;
@@ -244,108 +304,188 @@ body {
 /* ==========================================================================
    4. Buttons (Material 3 Common Buttons) - 확장본
    ========================================================================== */
-.btn {
+.btn,
+.ui-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 40px;
-    padding: 0 24px;
-    border: none;
-    border-radius: 100px; /* 완전 둥근 M3 Filled 버튼 */
-    cursor: pointer;
+    flex-shrink: 0;
+    min-height: 38px;
+    gap: 8px;
+    padding: 0 15px;
+    border: 1px solid transparent;
+    border-radius: 9px;
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.1px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease,
+        color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.btn {
     position: relative;
     overflow: hidden;
-    transition: box-shadow 0.2s, background-color 0.2s, opacity 0.2s;
 }
 
-.btn::after {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: currentColor;
-    opacity: 0;
-    transition: opacity 0.2s;
+.btn:hover,
+.ui-button:hover:not(:disabled) {
+    filter: brightness(0.96);
+    box-shadow: 0 2px 6px rgb(15 23 42 / 12%);
 }
 
-.btn:hover::after { opacity: 0.08; }
-.btn:active::after { opacity: 0.12; }
-
-/* 기존 컬러 스키마 */
-.btn-primary { background: #0b57d0; color: #ffffff; }
-.btn-danger { background: #b3261e; color: #ffffff; }
-.btn-gray { background: #e1e3e1; color: #1f1f1f; }
-
-/* ⬇️ 새로 추가된 스타일 ⬇️ */
-
-/* 1. 항목 추가 (Success - M3 Green 스키마 반영) */
-.btn-success { 
-    background: #146c36; 
-    color: #ffffff; 
+.btn:active,
+.ui-button:active:not(:disabled) {
+    transform: translateY(1px);
 }
 
-/* 2. 검색 (Info - M3 Cyan/Blue 스키마 반영) */
-.btn-info { 
-    background: #006689; 
-    color: #ffffff; 
+.btn:focus-visible,
+.ui-button:focus-visible {
+    outline: 3px solid rgb(59 130 246 / 28%);
+    outline-offset: 2px;
 }
 
-/* 기능별 버튼 스타일 */
+.ui-button--default-size {
+    min-height: 38px;
+    padding: 0 15px;
+}
+
+.ui-button--small-size {
+    min-height: 32px;
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.ui-button--large-size {
+    min-height: 42px;
+    padding: 0 19px;
+    font-size: 14px;
+}
+
+.ui-button--icon-size {
+    width: 38px;
+    min-height: 38px;
+    padding: 0;
+}
+
+.ui-button--primary,
+.btn-primary,
 .btn-search,
+.btn-register,
 .btn-submit {
-    background: #0b57d0;
-    color: #ffffff;
+    border-color: #1d4ed8;
+    background: #2563eb;
+    color: #fff;
 }
 
-.btn-register,
-.btn-register {
-    background: #146c36;
-    color: #ffffff;
+.ui-button--secondary,
+.ui-button--outline,
+.ui-button--ghost,
+.btn-gray,
+.btn-reset,
+.btn-edit,
+.btn-refresh,
+.btn-page {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.btn-cancel {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.ui-button--ghost {
+    border-color: transparent;
+    background: transparent;
+}
+
+.ui-button--danger,
+.btn-danger,
+.btn-delete {
+    border-color: #dc2626;
+    background: #dc2626;
+    color: #fff;
+}
+
+.btn-success {
+    border-color: #15803d;
+    background: #16a34a;
+    color: #fff;
 }
 
 .btn-download {
-    background: #146c36;
-    color: #ffffff;
+    border-color: #0f766e;
+    background: #0d9488;
+    color: #fff;
+}
+
+.btn-info {
+    border-color: #0284c7;
+    background: #0ea5e9;
+    color: #fff;
 }
 
 .btn-upload {
-    background: #006689;
-    color: #ffffff;
+    border-color: #6d28d9;
+    background: #7c3aed;
+    color: #fff;
+}
+
+.btn-sm {
+    min-height: 32px;
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.btn:disabled,
+.ui-button:disabled {
+    transform: none;
+    box-shadow: none;
+    filter: none;
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.ui-button svg {
+    width: 16px;
+    height: 16px;
 }
 
 .btn-edit,
-.btn-refresh {
-    background: #e8def8;
-    color: #4a277a;
-}
-
-.btn-reset,
-.btn-cancel,
-.btn-page {
-    background: #e1e3e1;
-    color: #1f1f1f;
-}
-
 .btn-delete {
-    background: #b3261e;
-    color: #ffffff;
+    min-height: 32px;
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 12px;
 }
 
-/* 3. 비활성화 상태 (Material 3 Disabled 규격) 
-   - 배경과 글자색에 투명도가 들어간 그레이를 적용하고 클릭을 막습니다. */
-.btn:disabled {
-    background: rgba(28, 27, 31, 0.12) !important;
-    color: rgba(28, 27, 31, 0.38) !important;
-    cursor: not-allowed;
-    box-shadow: none;
+.pagination-wrapper .btn-page,
+.pagination-wrapper .btn-submit {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 12px;
 }
 
-/* 비활성화일 때는 호버 효과가 나타나지 않도록 차단 */
-.btn:disabled::after {
-    display: none;
+.pagination-wrapper .btn-submit {
+    border-color: #1d4ed8;
+    background: #2563eb;
+    color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .ui-button {
+        transition: none;
+    }
 }
 
 /* ==========================================================================
@@ -353,13 +493,31 @@ body {
    ========================================================================== */
 .table-header-panel {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.table-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
 }
 
 .table-header-panel h3 {
     margin: 0;
+    color: #172033;
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.result-section .table-header-panel {
+    padding-bottom: 14px;
+    border-bottom: 1px solid #edf0f4;
 }
 
 .balance-summary-grid {
@@ -410,6 +568,11 @@ body {
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    background: #fff;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
 }
 
 .detail-row {
@@ -435,58 +598,464 @@ body {
 
 .table {
     width: 100%;
+    min-width: 640px;
     border-collapse: collapse;
 }
 
 .table th, .table td {
-    padding: 16px 24px;
+    padding: 13px 16px;
     white-space: nowrap;
-    border-bottom: 1px solid #e1e3e1;
+    border-bottom: 1px solid #edf0f4;
     text-align: left;
 }
 
 .table th {
-    background: #f1f3f4; /* 구글 워크스페이스 표준 헤더 톤 */
-    color: #44474e;
-    font-weight: 500;
-    font-size: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f3f6fb;
+    color: #596579;
+    font-weight: 650;
+    font-size: 12px;
+    letter-spacing: 0.01em;
 }
 
 .table td {
-    font-size: 14px;
-    color: #1f1f1f;
+    font-size: 13px;
+    color: #344054;
+    line-height: 1.45;
 }
 
 .table tr:last-child td {
     border-bottom: none;
 }
 
-.table tr:hover td {
-    background: #f8f9fa; /* 지메일 리스트 호버 스타일 */
+.table tbody tr:nth-child(even):not(.table-empty-row) td {
+    background: #fbfcfe;
 }
 
-/* 액션(수정/삭제) 컬럼용 정렬 조절 */
-.table td:last-child, .table th:last-child {
-    width: 140px;
+.table tbody tr:not(.table-empty-row):hover td {
+    background: #eef4ff;
+}
+
+.table .table-actions-cell,
+.table .table-actions-heading {
+    width: 1%;
+    white-space: nowrap;
     text-align: center;
 }
 
-/* ==========================================================================
-   6. Responsive Design (모바일/태블릿 대응)
-   ========================================================================== */
+.table-empty-state {
+    height: 112px;
+    padding: 24px !important;
+    color: #94a3b8 !important;
+    text-align: center !important;
+}
+
+.pagination,
+.pagination-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+}
+
+.pagination .btn,
+.pagination-wrapper .btn {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    font-size: 12px;
+}
+
+.pagination .btn:disabled,
+.pagination-wrapper .btn:disabled {
+    opacity: 0.45;
+}
+
+.pagination .btn-submit,
+.pagination-wrapper .btn-submit {
+    border-color: #1d4ed8;
+    background: #2563eb;
+    color: #fff;
+}
+
+.result-section {
+    min-width: 0;
+}
+
+.search-section,
+.register-section {
+    min-width: 0;
+}
+
+.search-section h3 {
+    margin-bottom: 16px;
+}
+
+.search-section .form-actions,
+.register-section .form-actions {
+    margin-top: 16px;
+}
+
+.search-section .form-row,
+.register-section .form-row {
+    gap: 14px;
+}
+
+.admin-list-layout .search-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 20px;
+    row-gap: 0;
+}
+
+.admin-list-layout .search-section > h3 {
+    grid-column: 1 / -1;
+    margin-bottom: 16px;
+}
+
+.admin-list-layout .search-section .form-row {
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    align-self: end;
+    margin: 0;
+}
+
+.admin-list-layout .search-section .form-actions {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    justify-content: flex-end;
+    margin: 0;
+    padding-bottom: 1px;
+}
+
+.admin-list-layout .search-section .form-actions > button,
+.admin-list-layout .search-section .form-actions .btn {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 15px;
+}
+
+.stock-price-page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.stock-price-page-heading h2 {
+    margin: 0;
+    color: #101828;
+    font-size: clamp(24px, 2.2vw, 30px);
+    font-weight: 720;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+}
+
+.stock-price-page-heading p {
+    margin: 8px 0 0;
+    color: #667085;
+    font-size: 14px;
+}
+
+.stock-price-page-badge,
+.stock-price-schedule__badge {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: 1px solid #dbeafe;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+}
+
+.stock-price-schedule {
+    width: 100%;
+    padding: 24px;
+    border-top: 3px solid #2563eb;
+}
+
+.stock-price-schedule__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.stock-price-schedule__title {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.stock-price-schedule__icon,
+.stock-price-exchange-rate__icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.stock-price-schedule__header h3 {
+    margin: 0 0 5px;
+    color: #172033;
+    font-size: 17px;
+}
+
+.stock-price-schedule__header p {
+    margin: 0;
+    color: #667085;
+    font-size: 13px;
+}
+
+.stock-price-schedule__badge {
+    margin-top: 2px;
+    letter-spacing: 0;
+}
+
+.stock-price-schedule__builder-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.stock-price-schedule__field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stock-price-schedule__field > label,
+.stock-price-schedule__preview-label {
+    display: block;
+    color: #44474e;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.stock-price-schedule__field .input {
+    min-width: 0;
+}
+
+.stock-price-schedule__preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.stock-price-schedule__preview-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px 16px;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #f8faff, #fbfcff);
+}
+
+.stock-price-schedule__cron {
+    overflow-wrap: anywhere;
+    color: #263248;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.stock-price-schedule__summary {
+    color: #344054;
+    font-size: 13px;
+}
+
+.stock-price-schedule__summary strong {
+    color: #1d4ed8;
+}
+
+.stock-price-schedule__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #edf0f4;
+}
+
+.stock-price-schedule__submit {
+    min-width: 148px;
+}
+
+.stock-price-schedule__submit,
+.stock-price-exchange-rate .btn,
+.stock-price-history-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.stock-price-schedule__status {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.stock-price-schedule__status.error {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b3261e;
+}
+
+.stock-price-schedule__status.success {
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.stock-price-exchange-rate {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px;
+}
+
+.stock-price-exchange-rate__icon {
+    width: 44px;
+    height: 44px;
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.stock-price-exchange-rate__content {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 12px;
+}
+
+.stock-price-exchange-rate__label {
+    color: #475467;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.stock-price-exchange-rate__value {
+    color: #172033;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.stock-price-exchange-rate__note,
+.stock-price-exchange-rate__error {
+    grid-column: 1 / -1;
+    margin-top: 1px;
+    color: #667085;
+    font-size: 12px;
+}
+
+.stock-price-exchange-rate__error {
+    color: #b3261e;
+}
+
+.search-section > h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.search-section > h3 svg {
+    color: #2563eb;
+}
+
+.stock-price-history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* 6. Responsive Design (모바일/태블릿 대응) */
 @media (max-width: 768px) {
     .admin-page-layout {
-        padding: 16px;
+        gap: 16px;
     }
+
+    .admin-list-layout {
+        gap: 14px;
+    }
+
+    .stock-price-schedule {
+        padding: 20px;
+    }
+
+    .stock-price-exchange-rate {
+        padding: 18px;
+    }
+
+    .stock-price-schedule__builder-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stock-price-schedule__preview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .m3-card {
+        padding: 18px;
+        border-radius: 15px;
+    }
+
     .form-row {
         flex-direction: column;
         gap: 16px;
         margin-bottom: 0;
     }
+    .stock-price-schedule__builder-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
     .search-section .form-row,
     .register-section .form-row {
         grid-template-columns: 1fr;
     }
+
+    .admin-list-layout .search-section {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0;
+    }
+
+    .admin-list-layout .search-section .form-row,
+    .admin-list-layout .search-section .form-actions {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .admin-list-layout .search-section .form-actions {
+        margin-top: 16px;
+    }
+
     .horizontal-form-group {
         flex-direction: column;
         align-items: flex-start;
@@ -494,6 +1063,90 @@ body {
     }
     .form-text-label {
         width: 100%;
+    }
+
+    .table-header-panel {
+        align-items: flex-start;
+    }
+
+    .table-header-panel h3 {
+        font-size: 15px;
+    }
+
+    .table th,
+    .table td {
+        padding: 10px 12px;
+    }
+
+    .pagination,
+    .pagination-wrapper {
+        gap: 4px;
+    }
+
+    .pagination .btn,
+    .pagination-wrapper .btn {
+        min-width: 32px;
+        min-height: 32px;
+        padding: 0 8px;
+    }
+}
+
+@media (max-width: 560px) {
+    .balance-page-heading {
+        align-items: flex-start;
+    }
+
+    .stock-price-page-heading {
+        align-items: flex-start;
+    }
+
+    .stock-price-page-badge {
+        display: none;
+    }
+
+    .stock-price-schedule__header {
+        align-items: flex-start;
+    }
+
+    .stock-price-schedule__badge {
+        display: none;
+    }
+
+    .stock-price-exchange-rate {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .stock-price-exchange-rate__content {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 2px;
+    }
+
+    .stock-price-exchange-rate__value {
+        font-size: 19px;
+    }
+
+    .stock-price-exchange-rate .btn {
+        width: 100%;
+    }
+
+    .stock-price-history-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .stock-price-history-actions > * {
+        flex: 1 1 auto;
+    }
+
+    .admin-list-layout > h2,
+    .admin-list-layout > .result-section {
+        grid-column: auto;
+    }
+
+    .admin-list-layout .search-section .form-row,
+    .admin-list-layout .register-section .form-row {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -545,31 +1198,176 @@ padding: 8px 12px;
   text-overflow: ellipsis;
 }
 
+.dividend-view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dividend-view-tabs [role="tab"] {
+    min-width: 120px;
+}
+
+.dividend-chart {
+    display: grid;
+    gap: 18px;
+}
+
+.dividend-chart-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 14px;
+}
+
+.dividend-chart-summary-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    border: 1px solid #e5eaf2;
+    border-left: 4px solid #e45656;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #fff, #fbfcff);
+    box-shadow: 0 3px 12px rgb(16 24 40 / 4%);
+}
+
+.dividend-chart-summary-card span {
+    color: #667085;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dividend-chart-summary-card strong {
+    color: #182230;
+    font-size: clamp(22px, 2.4vw, 28px);
+    font-weight: 720;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+}
+
+.dividend-chart-summary-card--usd {
+    border-left-color: #3974e8;
+}
+
+.dividend-chart-card,
+.dividend-chart-table {
+    min-width: 0;
+}
+
+.dividend-chart-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.dividend-chart-heading h3 {
+    margin: 0 0 5px;
+}
+
+.dividend-chart-heading p {
+    margin: 0;
+    color: #667085;
+    font-size: 12px;
+}
+
+.dividend-chart-period-count {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475467;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.dividend-chart-plot {
+    width: 100%;
+    height: 360px;
+}
+
+.dividend-chart-empty {
+    display: flex;
+    height: 100%;
+    min-height: 240px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px dashed #d5dce7;
+    border-radius: 12px;
+    background: #fbfcff;
+    text-align: center;
+}
+
+.dividend-chart-empty strong {
+    color: #344054;
+    font-size: 15px;
+}
+
+.dividend-chart-empty span {
+    color: #667085;
+    font-size: 13px;
+}
+
 .dividend-chart-table .table-wrapper {
-    overflow-x: hidden;
+    overflow-x: auto;
 }
 
 .dividend-chart-table .table {
-    table-layout: fixed;
+    min-width: 1080px;
+    table-layout: auto;
 }
 
 .dividend-chart-table .table th,
 .dividend-chart-table .table td {
-    padding: 9px 4px;
-    font-size: 11px;
+    padding: 10px 9px;
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.dividend-chart-table .table th:first-child,
+.dividend-chart-table .table td:first-child,
+.dividend-chart-table .table th:nth-child(2),
+.dividend-chart-table .table td:nth-child(2) {
     text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
 }
 
 .dividend-chart-table .table th:first-child,
 .dividend-chart-table .table td:first-child {
-    width: 8%;
+    min-width: 72px;
 }
 
 .dividend-chart-table .table th:nth-child(2),
 .dividend-chart-table .table td:nth-child(2) {
-    width: 7%;
+    min-width: 76px;
+}
+
+.dividend-chart-table .table th:last-child,
+.dividend-chart-table .table td:last-child {
+    background: #f7f9fc;
+    font-weight: 650;
+}
+
+@media (max-width: 560px) {
+    .dividend-chart {
+        gap: 14px;
+    }
+
+    .dividend-chart-heading {
+        gap: 10px;
+    }
+
+    .dividend-chart-heading p {
+        max-width: 220px;
+    }
+
+    .dividend-chart-plot {
+        height: 300px;
+    }
 }
 
 .file-drop-zone {
@@ -596,4 +1394,138 @@ padding: 8px 12px;
 .file-drop-zone.is-dragging {
     border-color: #0b57d0;
     background: #e8f0fe;
+}
+
+/* Shared visual language across all menu pages */
+.admin-page-layout {
+    gap: 20px;
+}
+
+.admin-page-layout > h2,
+.balance-page-heading h2,
+.dashboard-page > h1,
+.stock-price-page-heading h2 {
+    color: var(--text-primary);
+    letter-spacing: -0.045em;
+}
+
+.m3-card,
+.dashboard-page .card,
+.kpi-card {
+    border-color: var(--border-subtle);
+    border-radius: 17px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+}
+
+.m3-card:hover {
+    border-color: #d7deec;
+    box-shadow: 0 5px 16px rgb(22 34 58 / 7%), 0 14px 30px rgb(22 34 58 / 4%);
+}
+
+.m3-card h3,
+.dashboard-page .card h3,
+.table-header-panel h3 {
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+}
+
+.input,
+.select {
+    border-color: #d9e0eb;
+    border-radius: 10px;
+    color: var(--text-primary);
+    background-color: #fff;
+}
+
+.input:hover,
+.select:hover {
+    border-color: #b7c2d5;
+}
+
+.input:focus,
+.select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgb(82 104 216 / 14%);
+}
+
+.ui-button--primary,
+.btn-primary,
+.btn-search,
+.btn-register,
+.btn-submit,
+.pagination-wrapper .btn-submit,
+.pagination .btn-submit {
+    border-color: var(--brand-strong);
+    background: var(--brand);
+}
+
+.ui-button--primary:hover:not(:disabled),
+.btn-primary:hover,
+.btn-search:hover,
+.btn-register:hover,
+.btn-submit:hover {
+    background: var(--brand-strong);
+}
+
+.ui-button--secondary,
+.ui-button--outline,
+.btn-gray,
+.btn-reset,
+.btn-edit,
+.btn-refresh,
+.btn-page {
+    border-color: #dce2ed;
+    background: #f7f8fc;
+    color: #46536b;
+}
+
+.table-wrapper {
+    border-color: var(--border-subtle);
+    border-radius: 13px;
+}
+
+.table th {
+    background: #f5f7fc;
+    color: #56637a;
+    font-weight: 650;
+}
+
+.table td {
+    color: #34425a;
+}
+
+.table tbody tr:nth-child(even):not(.table-empty-row) td {
+    background: #fcfcfe;
+}
+
+.table tbody tr:not(.table-empty-row):hover td {
+    background: #f1f4ff;
+}
+
+.pagination .btn-submit,
+.pagination-wrapper .btn-submit {
+    background: var(--brand);
+}
+
+@media (max-width: 760px) {
+    .admin-page-layout {
+        gap: 16px;
+    }
+
+    .m3-card,
+    .dashboard-page .card {
+        border-radius: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

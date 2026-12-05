@@ -191,7 +191,7 @@ export function useTrade() {
     try {
 
       if (!validateForm()) {
-        return;
+        return false;
       }
 
       const res = editingId
@@ -212,11 +212,13 @@ export function useTrade() {
       setEditingId(null);
 
       loadTrades(editingId ? page : 1);
+      return true;
     } catch (err) {
       console.error(err);
       alert(
         "저장 중 오류가 발생했습니다."
       );
+      return false;
     }
   };
 

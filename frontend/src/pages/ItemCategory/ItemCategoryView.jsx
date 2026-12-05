@@ -2,11 +2,13 @@
  * ItemCategory 화면의 사용자 인터페이스를 렌더링한다.
  */
 
+import { useState } from "react";
 import {
   CrudButtons,
   CommonInput,
   CommonSelect,
   CommonTable,
+  CommonModal,
 } from "../../components";
 
 /**
@@ -24,7 +26,6 @@ export default function ItemCategoryView({
   setSearchUseyn,
   page,
   setPage,
-  size,
   totalCount,
   totalPages,
   form,
@@ -38,10 +39,33 @@ export default function ItemCategoryView({
   resetSearch,
   headers,
 }) {
-  return (
-    <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>      <h2>항목·상품 관리</h2>
+  const [registrationOpen, setRegistrationOpen] = useState(false);
 
-      <div className="m3-card search-section" style={{ order: 2 }}>        <h3>항목/상품 검색</h3>
+  const openRegistration = () => {
+    resetForm();
+    setRegistrationOpen(true);
+  };
+
+  const closeRegistration = () => {
+    resetForm();
+    setRegistrationOpen(false);
+  };
+
+  const openEdit = (category) => {
+    edit(category);
+    setRegistrationOpen(true);
+  };
+
+  const submitRegistration = async () => {
+    if (await save()) setRegistrationOpen(false);
+  };
+
+  return (
+    <div className="admin-page-layout admin-list-layout">
+      <h2>항목·상품 관리</h2>
+
+      <div className="m3-card search-section">
+        <h3>항목/상품 검색</h3>
 
         <div className="form-row">           
           <CommonInput
@@ -84,68 +108,16 @@ export default function ItemCategoryView({
         </div>
       </div>
 
-      <div className="m3-card register-section" style={{ order: 1 }}>        <h3>{editingId ? "항목/상품 수정" : "항목/상품 등록"}</h3>
-
-        <div className="form-row">   
-
-          <CommonInput
-            label="카테고리 코드"
-            placeholder="카테고리 코드"
-            value={form.cat_cd}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                cat_cd: e.target.value,
-              })
-            }
-            disabled={editingId}
-          />
-
-          <CommonInput
-            label="카테고리명"
-            placeholder="카테고리명"
-            value={form.cat_nm}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                cat_nm: e.target.value,
-              })
-            }
-          />
-
-          <CommonSelect
-            label="사용여부"
-            value={form.useyn}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                useyn: e.target.value,
-              })
-            }
-            options={[              {
-                value: "Y",
-                label: "사용",
-              },
-              {
-                value: "N",
-                label: "미사용",
-              },
-            ]}
-            showPlaceholder={false}
-          />
-          </div>
-
-        <div className="form-actions">          
-          <CrudButtons
-            onSave={save}
-            onReset={resetForm}
-            canSearch={false}
-          />        </div>
-      </div>
-
-      <div className="m3-card result-section" style={{ order: 3 }}>        <div className="table-header-panel">          <h3>항목/상품 목록 (총 {totalCount}건)</h3>
-          {totalPages > 1 && (
-            <div className="pagination">              <button
+      <div className="m3-card result-section">
+        <div className="table-header-panel">
+          <h3>항목/상품 목록 (총 {totalCount}건)</h3>
+          <div className="table-header-actions">
+            <button type="button" className="btn btn-primary" onClick={openRegistration}>
+              등록
+            </button>
+            {totalPages > 1 && (
+              <div className="pagination">
+                <button
                 className="btn btn-sm"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
@@ -155,25 +127,69 @@ export default function ItemCategoryView({
               <span style={{ padding: "0 10px" }}>
                 {page} / {totalPages}
               </span>
-              <button
+                <button
                 className="btn btn-sm"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
               >
                 다음
               </button>
-            </div>
-          )}        </div>
+              </div>
+            )}
+          </div>
+        </div>
 
         <CommonTable
           headers={headers}
           rows={categories}
           rowKey="itemCat_no"
-          onEdit={edit}
+          onEdit={openEdit}
           onDelete={remove}
           loading={loading}
         />
       </div>
+
+      <CommonModal
+        open={registrationOpen}
+        title={editingId ? "항목·상품 수정" : "항목·상품 등록"}
+        className="registration-modal"
+        onClose={closeRegistration}
+      >
+        <div className="register-modal-form">
+          <div className="register-modal-fields">
+            <CommonInput
+              label="카테고리명"
+              placeholder="카테고리명"
+              value={form.cat_nm}
+              onChange={(e) => setForm({ ...form, cat_nm: e.target.value })}
+            />
+            <CommonSelect
+              label="사용여부"
+              value={form.useyn}
+              onChange={(e) => setForm({ ...form, useyn: e.target.value })}
+              options={[
+                { value: "Y", label: "사용" },
+                { value: "N", label: "미사용" },
+              ]}
+              showPlaceholder={false}
+            />
+          </div>
+          <div className="form-actions">
+            {!editingId && (
+              <span className="text-sm text-muted-foreground">
+                카테고리 코드는 등록 시 자동 생성됩니다.
+              </span>
+            )}
+            <CrudButtons
+              onSave={submitRegistration}
+              onReset={closeRegistration}
+              saveLabel={editingId ? "수정" : "등록"}
+              canSearch={false}
+              resetLabel="취소"
+            />
+          </div>
+        </div>
+      </CommonModal>
     </div>
   );
 }

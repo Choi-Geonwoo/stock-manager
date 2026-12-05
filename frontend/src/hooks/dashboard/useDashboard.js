@@ -9,6 +9,7 @@ import { nationService } from "../../api/nation/nationApi";
 import { tradeService } from "../../api/trade/tradeApi";
 import { balanceApi } from "../../api/balance/balanceApi";
 import {
+  getCurrencyCodeByNation,
   getDividendMonthKey,
   getMonthKey,
   normalizeList,
@@ -16,34 +17,25 @@ import {
 
 /** 대시보드 값을 화면 표시 형식으로 변환한다. */
 const normalizeNationName = (value) => {
-  const raw = String(value || "").trim();
-  if (!raw) return null;
-
-  const normalized = raw.replace(/\s+/g, "").toLowerCase();
-
-  if (normalized.includes("미국") || normalized.includes("usa") || normalized.includes("us")) {
+  const currencyCode = getCurrencyCodeByNation(value);
+  if (currencyCode === "USD") {
     return "미국";
   }
-
-  if (normalized.includes("한국") || normalized.includes("korea") || normalized.includes("kr")) {
+  if (currencyCode === "KRW") {
     return "한국";
   }
-
   return null;
 };
 
 /** 대시보드 데이터를 조회하거나 불러온다. */
 const getChartCountry = (countryName) => {
-  const normalized = String(countryName || "").replace(/\s+/g, "").toLowerCase();
-
-  if (normalized.includes("미국") || normalized.includes("usa") || normalized.includes("us")) {
+  const currencyCode = getCurrencyCodeByNation(countryName);
+  if (currencyCode === "USD") {
     return "usa";
   }
-
-  if (normalized.includes("한국") || normalized.includes("korea") || normalized.includes("kr")) {
+  if (currencyCode === "KRW") {
     return "korea";
   }
-
   return null;
 };
 
@@ -275,7 +267,15 @@ export function useDashboard() {
           return;
         }
 
-        const nationName = normalizeNationName(row.ntnnm || "");
+        const stockInfo = stockMapByTicker[row.stcktea] || {};
+        const nationName =
+          normalizeNationName(row.ntnnm)
+          || normalizeNationName(nationMapByCode[stockInfo.ntncd] || stockInfo.ntnnm)
+          || normalizeNationName(row.ntncd);
+        if (!nationName) {
+          return;
+        }
+
         const bucket = nationName === "미국" ? "usd" : "krw";
 
         if (!monthlyInvestmentMap[monthKey]) {

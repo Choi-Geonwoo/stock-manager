@@ -18,7 +18,6 @@ export function useItemCategory() {
   const [totalPages, setTotalPages] = useState(0);
 
   const [form, setForm] = useState({
-    cat_cd: "",
     cat_nm: "",
     useyn: "Y",
   });
@@ -59,14 +58,9 @@ export function useItemCategory() {
 
   /** 입력값을 확인하고 항목/상품 카테고리 데이터를 등록/수정한다. */
   const save = async () => {
-    if (!form.cat_cd.trim()) {
-      alert("카테고리 코드를 입력하세요.");
-      return;
-    }
-
     if (!form.cat_nm.trim()) {
       alert("카테고리명을 입력하세요.");
-      return;
+      return false;
     }
 
     try {
@@ -74,15 +68,17 @@ export function useItemCategory() {
         await itemCategoryApi.updateItemCategory(editingId, form);
         alert("수정되었습니다.");
       } else {
-        await itemCategoryApi.createItemCategory(form);
-        alert("저장되었습니다.");
+        const response = await itemCategoryApi.createItemCategory(form);
+        alert(`저장되었습니다. 카테고리 코드: ${response.data.cat_cd}`);
       }
 
       resetForm();
       loadCategories();
+      return true;
     } catch (err) {
       console.error("저장 실패:", err);
       alert("저장 중 오류가 발생했습니다.");
+      return false;
     }
   };
 
@@ -90,11 +86,9 @@ export function useItemCategory() {
   const edit = (category) => {
     setEditingId(category.itemCat_no);
     setForm({
-      cat_cd: category.cat_cd,
       cat_nm: category.cat_nm,
       useyn: category.useyn || "Y",
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   /** 식별한 항목/상품 카테고리 데이터를 삭제한다. */
@@ -117,7 +111,6 @@ export function useItemCategory() {
   const resetForm = () => {
     setEditingId(null);
     setForm({
-      cat_cd: "",
       cat_nm: "",
       useyn: "Y",
     });
@@ -133,10 +126,13 @@ export function useItemCategory() {
   };
 
   const headers = [
-    { key: "itemCat_no", label: "번호" },
+    {
+      key: "row_index",
+      label: "순번",
+      render: (value, row, index) => index + 1,
+    },
     { key: "cat_cd", label: "카테고리 코드" },
     { key: "cat_nm", label: "카테고리명" },
-    { key: "regday", label: "등록일" },
     {
       key: "useyn",
       label: "사용여부",

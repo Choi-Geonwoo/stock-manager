@@ -20,30 +20,21 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
     const pageNumbers = Array.from({ length: endPage - startPage + 1 }, (_, i) => startPage + i);
 
     return (
-        <div 
-            className="pagination-wrapper" 
-            style={{ 
-                display: "flex", 
-                justifyContent: "center", 
-                alignItems: "center",
-                gap: "4px", 
-                marginTop: "20px" 
-            }}
-        >
+        <nav className="pagination-wrapper" aria-label="목록 페이지 이동">
             <button 
                 className="btn btn-page"
+                type="button"
                 disabled={page === 1}
                 onClick={() => onChange(1)}
-                style={{ padding: "4px 8px", fontSize: "13px" }}
             >
                 &lt;&lt; 처음
             </button>
 
             <button 
                 className="btn btn-page"
+                type="button"
                 disabled={startPage === 1}
                 onClick={() => onChange(startPage - 1)}
-                style={{ padding: "4px 8px", fontSize: "13px" }}
             >
                 &lt; 이전
             </button>
@@ -52,12 +43,9 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
                 <button
                     key={p}
                     className={`btn ${page === p ? "btn-submit" : "btn-page"}`}
-                    style={{ 
-                        fontWeight: page === p ? "bold" : "normal", 
-                        minWidth: "34px",
-                        height: "34px",
-                        padding: "0"
-                    }}
+                    type="button"
+                    aria-current={page === p ? "page" : undefined}
+                    aria-label={`${p}페이지`}
                     onClick={() => onChange(p)}
                 >
                     {p}
@@ -66,21 +54,21 @@ export default function CommonPagination({ page, total, pageSize, onChange }) {
 
             <button 
                 className="btn btn-page"
+                type="button"
                 disabled={endPage === totalPages}
                 onClick={() => onChange(endPage + 1)}
-                style={{ padding: "4px 8px", fontSize: "13px" }}
             >
                 다음 &gt;
             </button>
 
             <button 
                 className="btn btn-page"
+                type="button"
                 disabled={page === totalPages}
                 onClick={() => onChange(totalPages)}
-                style={{ padding: "4px 8px", fontSize: "13px" }}
             >
                 끝 &gt;&gt;
             </button>
-        </div>
+        </nav>
     );
 }

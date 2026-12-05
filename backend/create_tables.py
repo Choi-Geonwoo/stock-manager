@@ -129,11 +129,9 @@ with get_conn() as conn:
     cur.execute("""
     CREATE TABLE IF NOT EXISTS userInstitutionInputs (
         input_no VARCHAR(36) NOT NULL,
-        user_id VARCHAR(100) NOT NULL,
         bninfr_no VARCHAR(36) NOT NULL,
         item_cat_no VARCHAR(36) NOT NULL,
         input_value VARCHAR(255) NOT NULL,
-        reg_year VARCHAR(4),
         base_date DATE,
         display_order INT DEFAULT 0,
         regday TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

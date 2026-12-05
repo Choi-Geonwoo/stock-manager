@@ -2,7 +2,7 @@
  * Trade 화면의 사용자 인터페이스를 렌더링한다.
  */
 
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import {
   CrudButtons,
   CommonInput,
@@ -10,6 +10,7 @@ import {
   CommonTable,
   CommonPagination,
   CommonExcelDownloadButton,
+  CommonModal,
 } from "../../components";
 
 import { formatCurrency } from "../../utils/comUtils";
@@ -40,23 +41,32 @@ export default function TradeView({
   edit,
   cancelEdit,
   remove,
-  reset,
 
   loadTrades,
 
   computedTrades,
   fetchAllTradesForDownload,
 }) {
-  const registerSectionRef = useRef(null);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
 
-  useEffect(() => {
-    if (!editingId || !registerSectionRef.current) {
-      return;
-    }
+  const openRegistration = () => {
+    cancelEdit();
+    setRegistrationOpen(true);
+  };
 
-    registerSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    registerSectionRef.current.querySelector("select, input")?.focus();
-  }, [editingId]);
+  const closeRegistration = () => {
+    cancelEdit();
+    setRegistrationOpen(false);
+  };
+
+  const openEdit = (trade) => {
+    edit(trade);
+    setRegistrationOpen(true);
+  };
+
+  const submitRegistration = async () => {
+    if (await save()) setRegistrationOpen(false);
+  };
 
   const tableHeaders = [
     {
@@ -88,7 +98,7 @@ export default function TradeView({
       label: "거래금액",
       /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val, row) =>
-        formatCurrency(val, row.ntnnm)
+        formatCurrency(val, row.ntnnm || row.ntncd)
     },
     {
       key: "clsf",
@@ -125,10 +135,10 @@ export default function TradeView({
   const excelHeaders = tableHeaders.map(({ key, label }) => ({ key, label }));
 
   return (
-    <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
+    <div className="admin-page-layout admin-list-layout">
       <h2>거래 내역</h2>
 
-      <div className="m3-card search-section" style={{ order: 2 }}>
+      <div className="m3-card search-section">
         <h3>거래 내역 검색</h3>
 
         <div className="form-row">
@@ -260,164 +270,18 @@ export default function TradeView({
         </div>
       </div>
 
-      <div ref={registerSectionRef} className="m3-card register-section" style={{ order: 1 }}>
-        <h3>{editingId ? "거래 내역 수정" : "거래 내역 등록"}</h3>
-
-        <div className="form-row">
-          <CommonInput
-            label="거래일"
-            type="date"
-            value={form.dlngymd}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                dlngymd:
-                  e.target.value,
-              })
-            }
-          />
-
-          <CommonSelect
-            label="은행·증권"
-            value={form.bncd}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                bncd:
-                  e.target.value,
-              })
-            }
-            options={banks.map((b) => ({
-              value:
-                b.bncd || b[1],
-              label: b.bnnm
-                ? `${b.bncd} - ${b.bnnm}`
-                : `${b[1]} - ${b[2]}`,
-            }))}
-            showPlaceholder={false}
-          />
-
-          <CommonSelect
-            label="티커"
-            value={form.stcktea}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                stcktea:
-                  e.target.value,
-              })
-            }
-            options={stocks.map((s) => ({
-              value:
-                s.stcktea || s[2],
-              label: s.stcknm
-                ? `${s.stcktea} - ${s.stcknm}`
-                : `${s[2]} - ${s[3]}`,
-            }))}
-            showPlaceholder={false}
-          />
-
-          <CommonSelect
-            label="항목구분"
-            value={form.clsf}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                clsf:
-                  e.target.value,
-              })
-            }
-            options={[
-              {
-                value: "4",
-                label: "ISA계좌",
-              },
-              {
-                value: "3",
-                label: "일반계좌",
-              },
-              {
-                value: "2",
-                label: "퇴직연금",
-              },
-              {
-                value: "1",
-                label: "연금저축",
-              },
-            ]}
-            showPlaceholder={false}
-          />
-        </div>
-
-        <div className="form-row">
-          <CommonSelect
-            label="매수여부"
-            value={form.byngyn}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                byngyn:
-                  e.target.value,
-              })
-            }
-            options={[
-              {
-                value: "Y",
-                label: "매수",
-              },
-              {
-                value: "N",
-                label: "매도",
-              },
-            ]}
-            showPlaceholder={false}
-          />
-
-          <CommonInput
-            label="거래금액"
-            placeholder="거래금액"
-            value={form.dlngamt}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                dlngamt:
-                  e.target.value,
-              })
-            }
-          />
-
-          <CommonInput
-            label="주식수"
-            placeholder="주식수"
-            value={form.stckcnt}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                stckcnt:
-                  e.target.value,
-              })
-            }
-          />
-        </div>
-
-        <div className="form-actions">
-          <CrudButtons
-            onSave={save}
-            onReset={editingId ? cancelEdit : reset}
-            saveLabel={editingId ? "수정" : "등록"}
-            canSearch={false}
-          />
-        </div>
-      </div>
-
-      <div className="m3-card result-section" style={{ order: 3 }}>
+      <div className="m3-card result-section">
         <div
           className="table-header-panel"
           style={{
             marginBottom: "16px",
           }}
         >
-            <h3>주식 거래 목록 (총 {total}건 / {page}페이지)</h3>
+          <h3>주식 거래 목록 (총 {total}건 / {page}페이지)</h3>
+          <div className="table-header-actions">
+            <button type="button" className="btn btn-primary" onClick={openRegistration}>
+              등록
+            </button>
             <CommonExcelDownloadButton
               rows={computedTrades}
               headers={excelHeaders}
@@ -426,13 +290,14 @@ export default function TradeView({
               disabled={computedTrades.length === 0}
               fetchRows={fetchAllTradesForDownload}
             />
+          </div>
         </div>
 
         <CommonTable
           rowKey="trade_no"
           headers={tableHeaders}
           rows={computedTrades}
-          onEdit={edit}
+          onEdit={openEdit}
           onDelete={remove}
         />
 
@@ -445,6 +310,87 @@ export default function TradeView({
           }
         />
       </div>
+
+      <CommonModal
+        open={registrationOpen}
+        title={editingId ? "거래 내역 수정" : "거래 내역 등록"}
+        className="registration-modal"
+        onClose={closeRegistration}
+      >
+        <div className="register-modal-form">
+          <div className="register-modal-fields">
+            <CommonInput
+              label="거래일"
+              type="date"
+              value={form.dlngymd}
+              onChange={(e) => setForm({ ...form, dlngymd: e.target.value })}
+            />
+            <CommonSelect
+              label="은행·증권"
+              value={form.bncd}
+              onChange={(e) => setForm({ ...form, bncd: e.target.value })}
+              options={banks.map((b) => ({
+                value: b.bncd || b[1],
+                label: b.bnnm ? `${b.bncd} - ${b.bnnm}` : `${b[1]} - ${b[2]}`,
+              }))}
+              showPlaceholder={true}
+            />
+            <CommonSelect
+              label="티커"
+              value={form.stcktea}
+              onChange={(e) => setForm({ ...form, stcktea: e.target.value })}
+              options={stocks.map((s) => ({
+                value: s.stcktea || s[2],
+                label: s.stcknm ? `${s.stcktea} - ${s.stcknm}` : `${s[2]} - ${s[3]}`,
+              }))}
+              showPlaceholder={true}
+            />
+            <CommonSelect
+              label="항목구분"
+              value={form.clsf}
+              onChange={(e) => setForm({ ...form, clsf: e.target.value })}
+              options={[
+                { value: "4", label: "ISA계좌" },
+                { value: "3", label: "일반계좌" },
+                { value: "2", label: "퇴직연금" },
+                { value: "1", label: "연금저축" },
+              ]}
+              showPlaceholder={true}
+            />
+            <CommonSelect
+              label="매수여부"
+              value={form.byngyn}
+              onChange={(e) => setForm({ ...form, byngyn: e.target.value })}
+              options={[
+                { value: "Y", label: "매수" },
+                { value: "N", label: "매도" },
+              ]}
+              showPlaceholder={false}
+            />
+            <CommonInput
+              label="거래금액"
+              placeholder="거래금액"
+              value={form.dlngamt}
+              onChange={(e) => setForm({ ...form, dlngamt: e.target.value })}
+            />
+            <CommonInput
+              label="주식수"
+              placeholder="주식수"
+              value={form.stckcnt}
+              onChange={(e) => setForm({ ...form, stckcnt: e.target.value })}
+            />
+          </div>
+          <div className="form-actions">
+            <CrudButtons
+              onSave={submitRegistration}
+              onReset={closeRegistration}
+              saveLabel={editingId ? "수정" : "등록"}
+              canSearch={false}
+              resetLabel="취소"
+            />
+          </div>
+        </div>
+      </CommonModal>
     </div>
   );
 }

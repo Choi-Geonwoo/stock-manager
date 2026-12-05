@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { calendarService } from "../../api/calendar/calendarApi";
+import { formatCurrency } from "../../utils/comUtils";
 
 /** 배당 달력 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export function useCalendar() {
@@ -113,37 +114,6 @@ export function useCalendar() {
   const currentMonthDividends = useMemo(() => {
     return dividends;
   }, [dividends]);
-
-  // ==========================
-  // 통화
-  // ==========================
-  /** 국가 코드에 해당하는 통화 기호를 반환한다. */
-  const getCurrencySymbol = (ntncd) => {
-    switch (ntncd?.toUpperCase()) {
-      case "US":
-      case "USA":
-        return "$";
-
-      case "JP":
-      case "JPN":
-        return "¥";
-
-      case "KR":
-      case "KOR":
-      default:
-        return "₩";
-    }
-  };
-
-  /** 배당 달력 값을 화면 표시 형식으로 변환한다. */
-  const formatCurrency = (amount, ntncd) => {
-    const symbol = getCurrencySymbol(ntncd);
-    const value = Number(amount ?? 0).toLocaleString();
-
-    return symbol === "$"
-      ? `${symbol}${value}`
-      : `${value} ${symbol === "₩" ? "원" : symbol}`;
-  };
 
   return {
     year,

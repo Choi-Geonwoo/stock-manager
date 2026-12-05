@@ -5,6 +5,7 @@
 import { createElement, useEffect, useMemo, useState, useCallback } from "react";
 import { stockService } from "../../api/stock/stockApi";
 import { nationService } from "../../api/nation/nationApi";
+import { formatCurrency } from "../../utils/comUtils";
 
 const PAGE_SIZE = 10;
 
@@ -145,7 +146,7 @@ export function useStock() {
   const save = async () => {
 
     if (!validateForm()) {
-      return;
+      return false;
     }
 
     try {
@@ -160,12 +161,14 @@ export function useStock() {
       setEditingId(null);
 
       await loadStocks(1);
+      return true;
 
     } catch (err) {
 
       console.error(err);
 
       alert("저장 실패");
+      return false;
     }
   };
 
@@ -300,7 +303,7 @@ export function useStock() {
         render: (value, row) =>
           value === null || value === undefined
             ? "미조회"
-            : `${Number(value).toLocaleString()} ${row.currency ?? ""}`,
+            : formatCurrency(value, row.ntnnm || row.ntncd || row.currency),
       },
       {
         key: "change",
@@ -316,7 +319,7 @@ export function useStock() {
             return createElement(
               "span",
               { style: { color: "#d32f2f" } },
-              `▲ ${change.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+              `▲ ${formatCurrency(change, row.ntnnm || row.ntncd || row.currency)}`
             );
           }
 
@@ -324,11 +327,11 @@ export function useStock() {
             return createElement(
               "span",
               { style: { color: "#1976d2" } },
-              `▼ ${Math.abs(change).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+              `▼ ${formatCurrency(Math.abs(change), row.ntnnm || row.ntncd || row.currency)}`
             );
           }
 
-          return "0";
+          return formatCurrency(0, row.ntnnm || row.ntncd || row.currency);
         },
       },
       {

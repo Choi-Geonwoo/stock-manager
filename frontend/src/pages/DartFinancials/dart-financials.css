@@ -1,0 +1,144 @@
+.dart-financials-page {
+  gap: 20px;
+}
+
+.dart-financials-header,
+.dart-financials-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dart-financials-header h2 {
+  margin: 0;
+  color: #101828;
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.dart-financials-header p,
+.dart-financials-section-heading p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.dart-financials-source-badge,
+.dart-financials-section-heading > span {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid #dfe5ff;
+  border-radius: 999px;
+  background: #f3f5ff;
+  color: #4055c5;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.dart-financials-page .search-section .form-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dart-financials-page .search-section .form-actions {
+  justify-content: flex-start;
+}
+
+.dart-financials-page .search-section .form-actions .btn {
+  min-width: 150px;
+}
+
+.dart-financials-hint,
+.dart-financials-disclaimer {
+  margin: 12px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.dart-financials-error {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #f4c7cb;
+  border-radius: 12px;
+  background: #fff5f5;
+  color: #a52e3b;
+}
+
+.dart-financials-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.dart-financials-summary > div {
+  display: grid;
+  gap: 5px;
+}
+
+.dart-financials-summary span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.dart-financials-summary strong {
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.dart-financials-result-card {
+  display: grid;
+  gap: 18px;
+}
+
+.dart-financials-section-heading h3 {
+  margin: 0;
+  color: #263248;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.dart-financials-section-heading p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.dart-financials-section-heading > span {
+  border-color: var(--border-subtle);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+.dart-financials-report-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 0 4px;
+  font-size: 13px;
+}
+
+.dart-financials-report-links a {
+  color: var(--brand-strong);
+  text-decoration: none;
+}
+
+.dart-financials-report-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .dart-financials-page .search-section .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .dart-financials-header,
+  .dart-financials-section-heading {
+    align-items: flex-start;
+  }
+
+  .dart-financials-summary {
+    gap: 18px;
+  }
+}

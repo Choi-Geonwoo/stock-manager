@@ -2,7 +2,7 @@
  * Balance 화면의 사용자 인터페이스를 렌더링한다.
  */
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import {
     Bar,
     BarChart,
@@ -15,13 +15,16 @@ import {
 import CommonTable from "../../components/CommonTable";
 import CommonExcelDownloadButton from "../../components/excel/CommonExcelDownloadButton";
 import CommonModal from "../../components/CommonModal";
-import { formatCurrency, formatCurrencyToKRW } from "../../utils/comUtils";
-import { getLatestExchangeRate } from "../../api/stock-price/stockPriceApi";
+import {
+    formatCurrency,
+    getCurrencyCodeByNation,
+} from "../../utils/comUtils";
 
 /** 잔고 기능의 is korean listed stock 동작을 처리한다. */
 const isKoreanListedStock = (row) => {
     const stockName = String(row?.stcknm || "");
-    return row?.ntnnm === "한국" || /^(TIGER|KODEX|ACE|PLUS)\b/.test(stockName);
+    return getCurrencyCodeByNation(row?.ntnnm || row?.ntncd) === "KRW"
+        || /^(TIGER|KODEX|ACE|PLUS)\b/.test(stockName);
 };
 
 /**
@@ -37,21 +40,6 @@ export default function BalanceView({
         const [countryFilter, setCountryFilter] = useState("all");
         const [sortBy, setSortBy] = useState("country");
         const [selectedStock, setSelectedStock] = useState(null);
-        const [exchangeRate, setExchangeRate] = useState(1);
-
-        useEffect(() => {
-            const fetchExchangeRate = async () => {
-                try {
-                    const res = await getLatestExchangeRate("USD", "KRW");
-                    if (res.data?.rate != null) {
-                        setExchangeRate(Number(res.data.rate));
-                    }
-                } catch (err) {
-                    console.error("환율 조회 실패", err);
-                }
-            };
-            fetchExchangeRate();
-        }, []);
 
         const headers = [
         {
@@ -77,20 +65,20 @@ export default function BalanceView({
         {
             key: "current_price",
                         label: "현재가",
-                        /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. 해외 국가인 경우 환율 적용하여 KRW로 표시한다. */
-                        render: (value, row) => value == null ? "미조회" : formatCurrencyToKRW(value, row.ntnnm, exchangeRate)
+                        /** 현재 행의 값을 국가별 통화로 표시한다. */
+                        render: (value, row) => value == null ? "미조회" : formatCurrency(value, row.ntnnm || row.ntncd || row.currency)
         },
         {
             key: "avg_dlngamt",
             label: "평균 배당금",
             /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
-            render: (value, row) => formatCurrency(value, row.ntnnm)
+            render: (value, row) => formatCurrency(value, row.ntnnm || row.ntncd || row.currency)
         },
         {
             key: "sum_dlngamt",
             label: "누적 배당금",
             /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
-            render: (value, row) => formatCurrency(value, row.ntnnm)
+            render: (value, row) => formatCurrency(value, row.ntnnm || row.ntncd || row.currency)
         },
         {
             key: "recovery_rate",
@@ -216,194 +204,211 @@ export default function BalanceView({
         )
         : null;
 
+    const downloadButton = (
+        <CommonExcelDownloadButton
+            rows={filteredBalanceList}
+            headers={headers}
+            fileName={`보유_종목_현황_${new Date().toISOString().slice(0, 10)}.xlsx`}
+            sheetName="보유종목"
+            disabled={loading || filteredBalanceList.length === 0}
+        />
+    );
+
     if (loading) {
-        return <div>조회 중...</div>;
+        return (
+            <>
+                <header className="balance-page-heading">
+                    <h2>잔고 관리</h2>
+                    {downloadButton}
+                </header>
+                <div className="m3-card result-section">조회 중...</div>
+            </>
+        );
     }
 
     return (
         <>
-            <div className="balance-summary-grid">
-                <div className="balance-summary-card">
-                    <span className="balance-summary-label">총 보유 수량</span>
-                    <strong>{summary.totalHoldingCount.toLocaleString()}</strong>
-                </div>
-                <div className="balance-summary-card">
-                    <span className="balance-summary-label">총 배당금</span>
-                    {summary.dividendSummaries.length > 0 ? summary.dividendSummaries.map((item) => (
-                        <strong key={`total-${item.country}`}>
-                            {item.country}: {formatCurrency(item.total, item.country)}
-                        </strong>
-                    )) : <strong>데이터 없음</strong>}
-                </div>
-                <div className="balance-summary-card">
-                    <span className="balance-summary-label">평균 배당금</span>
-                    {summary.dividendSummaries.length > 0 ? summary.dividendSummaries.map((item) => (
-                        <strong key={`average-${item.country}`}>
-                            {item.country}: {formatCurrency(item.average, item.country)}
-                        </strong>
-                    )) : <strong>데이터 없음</strong>}
-                </div>
-                <div className="balance-summary-card">
-                    <span className="balance-summary-label">보유 국가</span>
-                    <strong>{summary.countryCount}개</strong>
-                </div>
-            </div>
-
-            <div className="m3-card search-section">
-                <h3>보유 종목 검색</h3>
-                <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="balance-country">국가</label>
-                        <select
-                            id="balance-country"
-                            className="input"
-                            value={countryFilter}
-                            onChange={(e) => setCountryFilter(e.target.value)}
-                        >
-                            <option value="all">선택</option>
-                            {countryOptions.map((country) => (
-                                <option key={country} value={country}>{country}</option>
-                            ))}
-                        </select>
+            <header className="balance-page-heading">
+                <h2>잔고 관리</h2>
+                {downloadButton}
+            </header>
+            <div className="m3-card result-section">
+                <div className="balance-summary-grid">
+                    <div className="balance-summary-card">
+                        <span className="balance-summary-label">총 보유 수량</span>
+                        <strong>{summary.totalHoldingCount.toLocaleString()}</strong>
                     </div>
-
-                    <div className="form-group">
-                        <label htmlFor="balance-sort">정렬</label>
-                        <select
-                            id="balance-sort"
-                            className="input"
-                            value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value)}
-                        >
-                            <option value="country">국가순</option>
-                            <option value="name">종목명순</option>
-                            <option value="balance_desc">수량 많은 순</option>
-                            <option value="dividend_desc">배당금 많은 순</option>
-                        </select>
-                    </div>
-
-                    <div className="form-group">
-                        <label htmlFor="balance-search">주식명</label>
-                        <input
-                            id="balance-search"
-                            className="input"
-                            type="text"
-                            placeholder="주식명"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                </div>
-
-                <div className="form-actions">
-                    <button
-                        type="button"
-                        className="btn btn-reset"
-                        onClick={() => {
-                            setSearchTerm("");
-                            setCountryFilter("all");
-                            setSortBy("country");
-                        }}
-                    >
-                        초기화
-                    </button>
-                </div>
-            </div>
-
-            <div className="table-header-panel">
-                <h3>보유 종목 목록 ({filteredBalanceList.length}건)</h3>
-                <CommonExcelDownloadButton
-                    rows={filteredBalanceList}
-                    headers={headers}
-                    fileName={`보유_종목_현황_${new Date().toISOString().slice(0, 10)}.xlsx`}
-                    sheetName="보유종목"
-                    disabled={loading || filteredBalanceList.length === 0}
-                />
-            </div>
-
-            {stockDividendData.length > 0 && (
-                <div className="m3-card" style={{ marginBottom: 20, padding: 20 }}>
-                    <h3 style={{ marginBottom: 16 }}>종목별 누적 배당금</h3>
-                    <div style={{ width: "100%", height: 260 }}>
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={stockDividendData} margin={{ top: 8, right: 12, left: 12, bottom: 8 }}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                                <YAxis yAxisId="korea" orientation="left" tick={{ fontSize: 12 }} />
-                                <YAxis yAxisId="usa" orientation="right" tick={{ fontSize: 12 }} />
-                                <Tooltip
-                                    formatter={(value, name) => [
-                                        formatCurrency(value, name === "미국" ? "미국" : "한국"),
-                                        name,
-                                    ]}
-                                />
-                                <Bar dataKey="korea" name="한국" yAxisId="korea" fill="#ef4444" radius={[8, 8, 0, 0]} />
-                                <Bar dataKey="usa" name="미국" yAxisId="usa" fill="#2563eb" radius={[8, 8, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-            )}
-
-            <CommonTable
-                headers={headers}
-                rows={filteredBalanceList}
-                rowKey="stcknm"
-                onRowClick={(row) => setSelectedStock(row)}
-            />
-
-            <CommonModal
-                open={Boolean(selectedStock)}
-                title={`${selectedStock?.stcknm || "종목"} 상세 정보`}
-                onClose={() => setSelectedStock(null)}
-            >
-                {selectedStock && (
-                    <div style={{ display: "grid", gap: 12 }}>
-                        <div className="detail-row">
-                            <span>국가</span>
-                            <strong>{selectedStock.ntnnm}</strong>
-                        </div>
-                        <div className="detail-row">
-                            <span>종목명</span>
-                            <strong>{selectedStock.stcknm}</strong>
-                        </div>
-                        <div className="detail-row">
-                            <span>매수 수량</span>
-                            <strong>{Number(selectedStock.buy_cnt || 0).toLocaleString()}주</strong>
-                        </div>
-                        <div className="detail-row">
-                            <span>매도 수량</span>
-                            <strong>{Number(selectedStock.sell_cnt || 0).toLocaleString()}주</strong>
-                        </div>
-                        <div className="detail-row">
-                            <span>보유 수량</span>
-                            <strong>{Number(selectedStock.balance || 0).toLocaleString()}주</strong>
-                        </div>
-                        <div className="detail-row">
-                            <span>평균 배당금</span>
-                            <strong>{formatCurrency(selectedStock.avg_dlngamt, selectedStock.ntnnm)}</strong>
-                        </div>
-                        <div className="detail-row">
-                            <span>누적 배당금</span>
-                            <strong>{formatCurrency(selectedStock.sum_dlngamt, selectedStock.ntnnm)}</strong>
-                        </div>
-                        <div className="detail-row">
-                            <span>투자 금액</span>
-                            <strong>
-                                {formatCurrency(selectedRecovery?.investment || 0, selectedStock.ntnnm)}
+                    <div className="balance-summary-card">
+                        <span className="balance-summary-label">총 배당금</span>
+                        {summary.dividendSummaries.length > 0 ? summary.dividendSummaries.map((item) => (
+                            <strong key={`total-${item.country}`}>
+                                {item.country}: {formatCurrency(item.total, item.country)}
                             </strong>
-                        </div>
-                        <div className="detail-row">
-                            <span>회수율</span>
-                            <strong>
-                                {selectedRecovery?.investment > 0
-                                    ? `${((Number(selectedStock.sum_dlngamt || 0) / selectedRecovery.investment) * 100).toFixed(2)}%`
-                                    : "데이터 없음"}
+                        )) : <strong>데이터 없음</strong>}
+                    </div>
+                    <div className="balance-summary-card">
+                        <span className="balance-summary-label">평균 배당금</span>
+                        {summary.dividendSummaries.length > 0 ? summary.dividendSummaries.map((item) => (
+                            <strong key={`average-${item.country}`}>
+                                {item.country}: {formatCurrency(item.average, item.country)}
                             </strong>
+                        )) : <strong>데이터 없음</strong>}
+                    </div>
+                    <div className="balance-summary-card">
+                        <span className="balance-summary-label">보유 국가</span>
+                        <strong>{summary.countryCount}개</strong>
+                    </div>
+                </div>
+
+                <div className="m3-card search-section">
+                    <h3>보유 종목 검색</h3>
+                    <div className="form-row">
+                        <div className="form-group">
+                            <label htmlFor="balance-country">국가</label>
+                            <select
+                                id="balance-country"
+                                className="input"
+                                value={countryFilter}
+                                onChange={(e) => setCountryFilter(e.target.value)}
+                            >
+                                <option value="all">선택</option>
+                                {countryOptions.map((country) => (
+                                    <option key={country} value={country}>{country}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="balance-sort">정렬</label>
+                            <select
+                                id="balance-sort"
+                                className="input"
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value)}
+                            >
+                                <option value="country">국가순</option>
+                                <option value="name">종목명순</option>
+                                <option value="balance_desc">수량 많은 순</option>
+                                <option value="dividend_desc">배당금 많은 순</option>
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="balance-search">주식명</label>
+                            <input
+                                id="balance-search"
+                                className="input"
+                                type="text"
+                                placeholder="주식명"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="form-actions">
+                        <button
+                            type="button"
+                            className="btn btn-reset"
+                            onClick={() => {
+                                setSearchTerm("");
+                                setCountryFilter("all");
+                                setSortBy("country");
+                            }}
+                        >
+                            초기화
+                        </button>
+                    </div>
+                </div>
+
+                <div className="table-header-panel">
+                    <h3>보유 종목 목록 ({filteredBalanceList.length}건)</h3>
+                </div>
+
+                {stockDividendData.length > 0 && (
+                    <div className="m3-card" style={{ marginBottom: 20, padding: 20 }}>
+                        <h3 style={{ marginBottom: 16 }}>종목별 누적 배당금</h3>
+                        <div style={{ width: "100%", height: 260 }}>
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={stockDividendData} margin={{ top: 8, right: 12, left: 12, bottom: 8 }}>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                                    <YAxis yAxisId="korea" orientation="left" tick={{ fontSize: 12 }} />
+                                    <YAxis yAxisId="usa" orientation="right" tick={{ fontSize: 12 }} />
+                                    <Tooltip
+                                        formatter={(value, name) => [
+                                            formatCurrency(value, name === "미국" ? "미국" : "한국"),
+                                            name,
+                                        ]}
+                                    />
+                                    <Bar dataKey="korea" name="한국" yAxisId="korea" fill="#ef4444" radius={[8, 8, 0, 0]} />
+                                    <Bar dataKey="usa" name="미국" yAxisId="usa" fill="#2563eb" radius={[8, 8, 0, 0]} />
+                                </BarChart>
+                            </ResponsiveContainer>
                         </div>
                     </div>
                 )}
-            </CommonModal>
+
+                <CommonTable
+                    headers={headers}
+                    rows={filteredBalanceList}
+                    rowKey="stcknm"
+                    onRowClick={(row) => setSelectedStock(row)}
+                />
+
+                <CommonModal
+                    open={Boolean(selectedStock)}
+                    title={`${selectedStock?.stcknm || "종목"} 상세 정보`}
+                    onClose={() => setSelectedStock(null)}
+                >
+                    {selectedStock && (
+                        <div style={{ display: "grid", gap: 12 }}>
+                            <div className="detail-row">
+                                <span>국가</span>
+                                <strong>{selectedStock.ntnnm}</strong>
+                            </div>
+                            <div className="detail-row">
+                                <span>종목명</span>
+                                <strong>{selectedStock.stcknm}</strong>
+                            </div>
+                            <div className="detail-row">
+                                <span>매수 수량</span>
+                                <strong>{Number(selectedStock.buy_cnt || 0).toLocaleString()}주</strong>
+                            </div>
+                            <div className="detail-row">
+                                <span>매도 수량</span>
+                                <strong>{Number(selectedStock.sell_cnt || 0).toLocaleString()}주</strong>
+                            </div>
+                            <div className="detail-row">
+                                <span>보유 수량</span>
+                                <strong>{Number(selectedStock.balance || 0).toLocaleString()}주</strong>
+                            </div>
+                            <div className="detail-row">
+                                <span>평균 배당금</span>
+                                <strong>{formatCurrency(selectedStock.avg_dlngamt, selectedStock.ntnnm || selectedStock.ntncd || selectedStock.currency)}</strong>
+                            </div>
+                            <div className="detail-row">
+                                <span>누적 배당금</span>
+                                <strong>{formatCurrency(selectedStock.sum_dlngamt, selectedStock.ntnnm || selectedStock.ntncd || selectedStock.currency)}</strong>
+                            </div>
+                            <div className="detail-row">
+                                <span>투자 금액</span>
+                                <strong>
+                                    {formatCurrency(selectedRecovery?.investment || 0, selectedStock.ntnnm || selectedStock.ntncd || selectedStock.currency)}
+                                </strong>
+                            </div>
+                            <div className="detail-row">
+                                <span>회수율</span>
+                                <strong>
+                                    {selectedRecovery?.investment > 0
+                                        ? `${((Number(selectedStock.sum_dlngamt || 0) / selectedRecovery.investment) * 100).toFixed(2)}%`
+                                        : "데이터 없음"}
+                                </strong>
+                            </div>
+                        </div>
+                    )}
+                </CommonModal>
+            </div>
         </>
     );
 }

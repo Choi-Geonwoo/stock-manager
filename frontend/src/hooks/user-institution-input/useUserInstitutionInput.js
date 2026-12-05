@@ -1,235 +1,384 @@
-/**
- * 자산 입력 화면의 상태와 사용자 동작을 관리한다.
- */
-
-import { useEffect, useState } from "react";
-import { userInstitutionInputApi } from "../../api/user-institution-input/userInstitutionInputApi";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { bankService } from "../../api/bank/bankApi";
 import { itemCategoryApi } from "../../api/item-category/itemCategoryApi";
+import { userInstitutionInputApi } from "../../api/user-institution-input/userInstitutionInputApi";
 
-/** 자산 입력 화면에 필요한 UI 또는 상태 기능을 제공한다. */
-export function useUserInstitutionInput() {
-  const [inputs, setInputs] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [banks, setBanks] = useState([]);
-  const [categories, setCategories] = useState([]);
-  
-  // 검색 조건
-  const [searchUserId, setSearchUserId] = useState("");
-  const [searchBncd, setSearchBncd] = useState("");
-  const [searchCategory, setSearchCategory] = useState("");
-  const [searchRegYear, setSearchRegYear] = useState("");
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [totalCount, setTotalCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+function getToday() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60_000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
 
-  // 폼 상태
-  const [form, setForm] = useState({
-    user_id: "",
-    bninfr_no: "",
-    item_cat_no: "",
-    input_value: "",
-    reg_year: new Date().getFullYear().toString(),
-    base_date: "",
-    display_order: 0,
-  });
+function getMonth(date) {
+  return date.slice(0, 7);
+}
 
-  const [editingId, setEditingId] = useState(null);
+function getSnapshotDate(month, type) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const day =
+    type === "start"
+      ? 1
+      : new Date(year, monthNumber, 0).getDate();
+  return `${month}-${String(day).padStart(2, "0")}`;
+}
 
-  /** 은행/증권 목록 로드 */
-  const loadBanks = async () => {
-    try {
-      const res = await bankService.getBanks();
-      setBanks(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      console.error("은행/증권 목록 조회 실패:", err);
-    }
-  };
+function getPreviousMonth(month) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const previous = new Date(year, monthNumber - 2, 1);
+  return `${previous.getFullYear()}-${String(previous.getMonth() + 1).padStart(2, "0")}`;
+}
 
-  /** 카테고리 목록 로드 */
-  const loadCategories = async () => {
-    try {
-      const res = await itemCategoryApi.getItemCategories(1, 100, { useyn: "Y" });
-      setCategories(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      console.error("카테고리 목록 조회 실패:", err);
-    }
-  };
+const ROW_COUNT = 5;
 
-  /** 자산 입력 데이터를 조회한다. */
-  const loadInputs = async () => {
-    setLoading(true);
-    try {
-      const res = await userInstitutionInputApi.getUserInstitutionInputs(page, size, {
-        user_id: searchUserId.trim(),
-        bninfr_no: searchBncd,
-        item_cat_no: searchCategory,
-        reg_year: searchRegYear,
-      });
-      const data = Array.isArray(res.data) ? res.data : [];
-      setInputs(data);
-      setTotalCount(data.length);
-      setTotalPages(Math.ceil(data.length / size));
-    } catch (err) {
-      console.error("자산 입력 목록 조회 실패:", err);
-      setInputs([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+function emptyRows(banks) {
+  return Object.fromEntries(
+    banks.map((bank) => [
+      bank.bninfr_no,
+      Array.from({ length: ROW_COUNT }, (_, index) => ({
+        input_no: null,
+        item_cat_no: "",
+        category_name: "",
+        input_value: "",
+        display_order: index + 1,
+      })),
+    ]),
+  );
+}
 
-  useEffect(() => {
-    loadBanks();
-    loadCategories();
-    loadInputs();
-  }, []);
+function rowsForDate(banks, categories, inputs, date) {
+  const rows = emptyRows(banks);
+  const categoryNames = new Map(categories.map((category) => [category.itemCat_no, category.cat_nm]));
 
-  /** 현재 조건으로 자산 입력 데이터를 검색한다. */
-  const search = () => {
-    setPage(1);
-    loadInputs();
-  };
+  inputs
+    .filter((input) => input.base_date === date)
+    .sort((left, right) => (Number(left.display_order) || 0) - (Number(right.display_order) || 0))
+    .forEach((input) => {
+      const bankRows = rows[input.bninfr_no];
+      if (!bankRows) return;
 
-  /** 입력값을 확인하고 자산 입력 데이터를 등록/수정한다. */
-  const save = async () => {
-    if (!form.user_id.trim()) {
-      alert("사용자 ID를 입력하세요.");
-      return;
-    }
-
-    if (!form.bninfr_no) {
-      alert("은행/증권을 선택하세요.");
-      return;
-    }
-
-    if (!form.item_cat_no) {
-      alert("항목/카테고리를 선택하세요.");
-      return;
-    }
-
-    if (!form.input_value.trim()) {
-      alert("입력값을 입력하세요.");
-      return;
-    }
-
-    try {
-      if (editingId) {
-        await userInstitutionInputApi.updateUserInstitutionInput(editingId, form);
-        alert("수정되었습니다.");
-      } else {
-        await userInstitutionInputApi.createUserInstitutionInput(form);
-        alert("저장되었습니다.");
+      let rowIndex = bankRows.findIndex((row) => !row.input_no);
+      if (rowIndex === -1) {
+        rowIndex = bankRows.length;
+        bankRows.push(null);
       }
 
-      resetForm();
-      loadInputs();
-    } catch (err) {
-      console.error("저장 실패:", err);
-      alert("저장 중 오류가 발생했습니다.");
+      bankRows[rowIndex] = {
+        input_no: input.input_no,
+        item_cat_no: input.item_cat_no,
+        category_name: input.category_name || categoryNames.get(input.item_cat_no) || "기타",
+        input_value: String(input.input_value ?? ""),
+        display_order: rowIndex + 1,
+      };
+    });
+
+  return rows;
+}
+
+function rowsForMonth(banks, categories, inputs, month) {
+  const startDate = getSnapshotDate(month, "start");
+  const endDate = getSnapshotDate(month, "end");
+  return {
+    [startDate]: rowsForDate(banks, categories, inputs, startDate),
+    [endDate]: rowsForDate(banks, categories, inputs, endDate),
+  };
+}
+
+function amountOf(value) {
+  const normalized = String(value ?? "").replace(/[₩,\s]/g, "");
+  const amount = Number(normalized);
+  return Number.isFinite(amount) ? amount : 0;
+}
+
+function snapshotDates(inputs) {
+  return [...new Set(inputs.map((input) => input.base_date).filter(Boolean))].sort().reverse();
+}
+
+function totalsForDate(banks, inputs, date) {
+  const totals = Object.fromEntries(banks.map((bank) => [bank.bninfr_no, 0]));
+  inputs
+    .filter((input) => input.base_date === date)
+    .forEach((input) => {
+      if (Object.hasOwn(totals, input.bninfr_no)) {
+        totals[input.bninfr_no] += amountOf(input.input_value);
+      }
+    });
+  return totals;
+}
+
+function totalsForYear(banks, inputs, year) {
+  const totals = Object.fromEntries(banks.map((bank) => [bank.bninfr_no, 0]));
+  for (let monthNumber = 1; monthNumber <= 12; monthNumber += 1) {
+    const month = `${year}-${String(monthNumber).padStart(2, "0")}`;
+    const monthEnd = getSnapshotDate(month, "end");
+    const monthTotals = totalsForDate(banks, inputs, monthEnd);
+    banks.forEach((bank) => {
+      totals[bank.bninfr_no] += monthTotals[bank.bninfr_no];
+    });
+  }
+  return totals;
+}
+
+/** 은행별 날짜 스냅샷과 자산 입력 저장 상태를 관리한다. */
+export function useUserInstitutionInput() {
+  const [banks, setBanks] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [snapshots, setSnapshots] = useState([]);
+  const [selectedMonth, setSelectedMonth] = useState(() => getMonth(getToday()));
+  const [selectedYear, setSelectedYear] = useState(() => selectedMonth.slice(0, 4));
+  const [selectedPeriod, setSelectedPeriod] = useState(() =>
+    String(Number(selectedMonth.slice(5, 7))),
+  );
+  const selectedMonthRef = useRef(selectedMonth);
+  const startDate = getSnapshotDate(selectedMonth, "start");
+  const endDate = getSnapshotDate(selectedMonth, "end");
+  const [rows, setRows] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadVersion, setReloadVersion] = useState(0);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadPageData() {
+      setLoading(true);
+      setLoadFailed(false);
+      setError("");
+
+      try {
+        const [bankResponse, categoryResponse, inputResponse] = await Promise.all([
+          bankService.getBanks(),
+          itemCategoryApi.getItemCategories(1, 100, { useyn: "Y" }),
+          userInstitutionInputApi.getAllUserInstitutionInputs(),
+        ]);
+        if (
+          !Array.isArray(bankResponse.data) ||
+          !Array.isArray(categoryResponse.data) ||
+          !Array.isArray(inputResponse.data)
+        ) {
+          throw new Error("자산 입력 화면의 목록 응답 형식이 올바르지 않습니다.");
+        }
+        if (!active) return;
+
+        const loadedBanks = bankResponse.data;
+        const loadedCategories = categoryResponse.data;
+        const loadedInputs = inputResponse.data;
+        const loadedRows = rowsForMonth(
+          loadedBanks,
+          loadedCategories,
+          loadedInputs,
+          selectedMonthRef.current,
+        );
+
+        setBanks(loadedBanks);
+        setCategories(loadedCategories);
+        setSnapshots(loadedInputs);
+        setRows(loadedRows);
+      } catch (loadError) {
+        console.error("자산 입력 화면 데이터 조회 실패:", loadError);
+        if (active) {
+          setLoadFailed(true);
+          setError("은행·항목 또는 자산 내역을 불러오지 못했습니다.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadPageData();
+    return () => {
+      active = false;
+    };
+  }, [reloadVersion]);
+
+  const dates = useMemo(() => snapshotDates(snapshots), [snapshots]);
+  const yearOptions = useMemo(() => {
+    const currentYear = new Date().getFullYear();
+    const commonYears = Array.from(
+      { length: 41 },
+      (_, index) => String(currentYear - 20 + index),
+    );
+    return [...new Set([
+      ...commonYears,
+      ...dates.map((date) => date.slice(0, 4)),
+      selectedYear,
+    ])].sort((left, right) => right.localeCompare(left));
+  }, [dates, selectedYear]);
+  const annualBankTotals = useMemo(
+    () => totalsForYear(banks, snapshots, selectedYear),
+    [banks, snapshots, selectedYear],
+  );
+  const previousMonth = getPreviousMonth(selectedMonth);
+  const previousDates = {
+    start: getSnapshotDate(previousMonth, "start"),
+    end: getSnapshotDate(previousMonth, "end"),
+  };
+  const hasPreviousSnapshot = {
+    start: dates.includes(previousDates.start),
+    end: dates.includes(previousDates.end),
+  };
+  const previousTotals = useMemo(
+    () => ({
+      [startDate]: hasPreviousSnapshot.start
+        ? totalsForDate(banks, snapshots, previousDates.start)
+        : {},
+      [endDate]: hasPreviousSnapshot.end
+        ? totalsForDate(banks, snapshots, previousDates.end)
+        : {},
+    }),
+    [banks, snapshots, startDate, endDate, hasPreviousSnapshot.start, hasPreviousSnapshot.end, previousDates.start, previousDates.end],
+  );
+  const bankTotals = useMemo(
+    () => ({
+      [startDate]: Object.fromEntries(
+        banks.map((bank) => [
+          bank.bninfr_no,
+          (rows[startDate]?.[bank.bninfr_no] ?? []).reduce(
+            (sum, row) => sum + amountOf(row.input_value),
+            0,
+          ),
+        ]),
+      ),
+      [endDate]: Object.fromEntries(
+        banks.map((bank) => [
+          bank.bninfr_no,
+          (rows[endDate]?.[bank.bninfr_no] ?? []).reduce(
+            (sum, row) => sum + amountOf(row.input_value),
+            0,
+          ),
+        ]),
+      ),
+    }),
+    [banks, rows, startDate, endDate],
+  );
+
+  const selectMonth = (month) => {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+      return;
+    }
+    setSelectedYear(month.slice(0, 4));
+    setSelectedPeriod(String(Number(month.slice(5, 7))));
+    if (month === selectedMonthRef.current) return;
+    selectedMonthRef.current = month;
+    setSelectedMonth(month);
+    const nextRows = rowsForMonth(banks, categories, snapshots, month);
+    setRows(nextRows);
+    setError("");
+    setNotice("");
+  };
+
+  const selectYear = (year) => {
+    if (!/^\d{4}$/.test(year)) return;
+    setSelectedYear(year);
+    if (selectedPeriod !== "all") {
+      selectMonth(`${year}-${String(Number(selectedPeriod)).padStart(2, "0")}`);
     }
   };
 
-  /** 수정 모드로 진입한다. */
-  const edit = (input) => {
-    setEditingId(input.input_no);
-    setForm({
-      user_id: input.user_id,
-      bninfr_no: input.bninfr_no,
-      item_cat_no: input.item_cat_no,
-      input_value: input.input_value,
-      reg_year: input.reg_year || new Date().getFullYear().toString(),
-      base_date: input.base_date || "",
-      display_order: input.display_order || 0,
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const selectPeriod = (period) => {
+    if (period === "all") {
+      setSelectedPeriod("all");
+      setError("");
+      setNotice("");
+      return;
+    }
+    if (!/^(?:[1-9]|1[0-2])$/.test(period)) return;
+    selectMonth(`${selectedYear}-${String(Number(period)).padStart(2, "0")}`);
   };
 
-  /** 식별한 자산 입력 데이터를 삭제한다. */
-  const remove = async (id) => {
-    const ok = confirm(`[${id}] 삭제하시겠습니까?`);
-    if (!ok) return;
+  const updateRow = (date, bankNo, rowIndex, updates) => {
+    setRows((current) => ({
+      ...current,
+      [date]: {
+        ...current[date],
+        [bankNo]: current[date][bankNo].map((row, index) =>
+          index === rowIndex ? { ...row, ...updates } : row,
+        ),
+      },
+    }));
+    setNotice("");
+  };
+
+  const save = async () => {
+    if (loadFailed || loading) {
+      setError("기준정보와 기존 내역을 먼저 불러와야 저장할 수 있습니다.");
+      return;
+    }
+    if (banks.length === 0 || categories.length === 0) {
+      setError("날짜, 금융기관, 등록 항목을 확인하세요.");
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+    setNotice("");
+    const payload = [startDate, endDate].flatMap((date) =>
+      banks.flatMap((bank) =>
+        (rows[date]?.[bank.bninfr_no] ?? [])
+          .filter((row) => row.item_cat_no)
+          .map((row, index) => ({
+            input_no: row.input_no,
+            bninfr_no: bank.bninfr_no,
+            item_cat_no: row.item_cat_no,
+            input_value: row.input_value,
+            base_date: date,
+            display_order: row.display_order || index + 1,
+          })),
+      ),
+    );
 
     try {
-      await userInstitutionInputApi.deleteUserInstitutionInput(id);
-
-      alert("삭제되었습니다.");
-      loadInputs();
-    } catch (err) {
-      console.error(err);
-      alert("삭제 실패");
+      const response = await userInstitutionInputApi.saveUserInstitutionInputs(payload);
+      if (!Array.isArray(response.data)) {
+        throw new Error("자산 스냅샷 저장 응답 형식이 올바르지 않습니다.");
+      }
+      const saved = rowsForMonth(banks, categories, [
+        ...snapshots.filter((input) => input.base_date !== startDate && input.base_date !== endDate),
+        ...response.data,
+      ], selectedMonth);
+      setSnapshots((current) => [
+        ...current.filter((input) => input.base_date !== startDate && input.base_date !== endDate),
+        ...response.data,
+      ]);
+      setRows(saved);
+      setNotice("자산 스냅샷이 저장되었습니다.");
+    } catch (saveError) {
+      console.error("자산 스냅샷 저장 실패:", saveError);
+      setError("저장에 실패했습니다. 입력 내용을 확인한 뒤 다시 시도해 주세요.");
+    } finally {
+      setSaving(false);
     }
   };
 
-  /** 자산 입력 입력 상태를 초기화한다. */
-  const resetForm = () => {
-    setEditingId(null);
-    setForm({
-      user_id: "",
-      bninfr_no: "",
-      item_cat_no: "",
-      input_value: "",
-      reg_year: new Date().getFullYear().toString(),
-      base_date: "",
-      display_order: 0,
-    });
-  };
-
-  /** 검색 조건을 초기화한다. */
-  const resetSearch = () => {
-    setSearchUserId("");
-    setSearchBncd("");
-    setSearchCategory("");
-    setSearchRegYear("");
-    setPage(1);
-    loadInputs();
-  };
-
-  const headers = [
-    { key: "input_no", label: "번호" },
-    { key: "user_id", label: "사용자 ID" },
-    { key: "bnnm", label: "은행/증권" },
-    { key: "category_name", label: "카테고리" },
-    { key: "input_value", label: "입력값" },
-    { key: "reg_year", label: "연도" },
-    { key: "base_date", label: "기준일자" },
-    { key: "display_order", label: "순서" },
-    {
-      key: "regday",
-      label: "등록일",
-      render: (value) => value ? value.slice(0, 10) : "",
-    },
-  ];
+  const retryLoad = () => setReloadVersion((version) => version + 1);
 
   return {
-    inputs,
-    loading,
     banks,
     categories,
-    searchUserId,
-    setSearchUserId,
-    searchBncd,
-    setSearchBncd,
-    searchCategory,
-    setSearchCategory,
-    searchRegYear,
-    setSearchRegYear,
-    page,
-    setPage,
-    size,
-    setSize,
-    totalCount,
-    totalPages,
-    form,
-    setForm,
-    editingId,
-    search,
+    snapshots,
+    selectedMonth,
+    selectedYear,
+    selectedPeriod,
+    yearOptions,
+    annualBankTotals,
+    startDate,
+    endDate,
+    setSelectedMonth: selectMonth,
+    setSelectedYear: selectYear,
+    setSelectedPeriod: selectPeriod,
+    rows,
+    hasPreviousSnapshot,
+    previousTotals,
+    bankTotals,
+    loading,
+    saving,
+    loadFailed,
+    error,
+    notice,
+    updateRow,
     save,
-    edit,
-    remove,
-    resetForm,
-    resetSearch,
-    headers,
-    loadInputs,
+    retryLoad,
   };
 }

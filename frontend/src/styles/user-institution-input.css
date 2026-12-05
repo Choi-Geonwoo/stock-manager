@@ -37,5 +37,435 @@
   --asset-border: #e4e4e7;
   --asset-input: #e4e4e7;
   --asset-ring: #a1a1aa;
+  display: grid;
+  gap: 20px;
   color: var(--asset-foreground);
+}
+
+.asset-input-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.asset-input-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.asset-input-heading h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.asset-input-heading p {
+  margin-top: 4px;
+  color: var(--asset-muted-foreground);
+  font-size: 0.875rem;
+}
+
+.asset-period-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.asset-year-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.asset-year-picker input {
+  width: 94px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #dbe3ee;
+  border-radius: 7px;
+  background: #f8fafc;
+  font-weight: 400;
+  text-align: center;
+}
+
+.asset-month-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.asset-period-button {
+  min-width: 46px;
+  padding: 8px 12px;
+  border: 1px solid #dbe3ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.asset-period-button:hover:not(:disabled) {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.asset-period-button.is-active {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.asset-period-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.asset-annual-summary {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 5%);
+}
+
+.asset-annual-heading {
+  padding: 16px 18px;
+  border-bottom: 1px solid #e8edf5;
+  background: linear-gradient(110deg, #f8fafc, #eff6ff);
+}
+
+.asset-annual-heading h2 {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.asset-annual-heading p {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.asset-annual-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.asset-annual-bank-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.asset-annual-bank-card span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asset-annual-bank-card strong {
+  flex-shrink: 0;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-annual-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 16px 16px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #172554;
+  color: #fff;
+  font-size: 14px;
+}
+
+.asset-annual-total strong:last-child {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-snapshots-grid {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+}
+
+.asset-snapshot {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 5%);
+}
+
+.asset-snapshot-date {
+  padding: 14px 18px;
+  border-bottom: 1px solid #e8edf5;
+  background: linear-gradient(110deg, #f8fafc, #eff6ff);
+  color: #1e293b;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.asset-bank-grid-container {
+  overflow-x: auto;
+  padding: 16px;
+}
+
+.asset-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.asset-bank-card {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  align-content: start;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(15 23 42 / 3%);
+}
+
+.asset-bank-card-header {
+  min-width: 0;
+}
+
+.asset-bank-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e8edf5;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asset-bank-card-body {
+  display: grid;
+}
+
+.asset-bank-card-row,
+.asset-bank-total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(55px, 0.8fr);
+  min-width: 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+}
+
+.asset-bank-card-row > * {
+  min-width: 0;
+  padding: 7px 6px;
+}
+
+.asset-category-select {
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 11px;
+}
+
+.asset-currency {
+  text-align: center;
+}
+
+.asset-amount-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #0f172a;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-amount-input:focus {
+  border-radius: 4px;
+  outline: 2px solid #93c5fd;
+  outline-offset: 0;
+  background: #eff6ff;
+}
+
+.asset-amount-value {
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-bank-card-footer {
+  margin-top: auto;
+}
+
+.asset-bank-total {
+  align-items: center;
+  border-bottom: 0;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-weight: 700;
+}
+
+.asset-bank-total > span {
+  padding: 6px 4px;
+}
+
+.asset-bank-total > span:first-child {
+  padding-left: 10px;
+}
+
+.asset-bank-total-value {
+  padding: 6px 8px;
+  color: #0f172a;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-bank-total-value small {
+  display: block;
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.asset-grand-total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(100px, auto);
+  align-items: center;
+  gap: 6px;
+  margin: 0 16px 16px;
+  padding: 14px 16px;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  background: #172554;
+  color: #fff;
+  text-align: right;
+  font-size: 13px;
+}
+
+.asset-grand-total strong:last-child {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-grand-total small {
+  display: block;
+  margin-top: 3px;
+  color: #bfdbfe;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.asset-input-alert,
+.asset-input-notice,
+.asset-loading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--asset-border);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.asset-input-alert {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.asset-input-notice {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.asset-loading {
+  justify-content: center;
+  min-height: 120px;
+}
+
+.asset-snapshot-empty {
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 1000px) {
+  .asset-snapshots-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .asset-input-page {
+    gap: 16px;
+  }
+
+  .asset-period-filter {
+    width: 100%;
+  }
+
+  .asset-year-picker {
+    width: 100%;
+  }
+
+  .asset-month-filter {
+    width: 100%;
+  }
+
+  .asset-period-button {
+    flex: 1;
+  }
+
+  .asset-bank-grid-container {
+    padding: 10px;
+  }
+
+  .asset-grand-total {
+    margin: 0 10px 10px;
+  }
 }

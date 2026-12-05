@@ -324,14 +324,14 @@ export function useDividend() {
       key: "dlngamt",
       /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val, row) =>
-        formatCurrency(val, row.ntnnm),
+        formatCurrency(val, row.ntnnm || row.ntncd || row.currency),
     },
     {
       label: "배당금",
       key: "dvdnd",
       /** 현재 행의 값을 표 셀에 표시할 형식으로 변환한다. */
       render: (val, row) =>
-        formatCurrency(val, row.ntnnm),
+        formatCurrency(val, row.ntnnm || row.ntncd || row.currency),
     },
   ];
 

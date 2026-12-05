@@ -2,13 +2,10 @@
  * 배당 상세 정보 수정 모달을 제공한다.
  */
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
-  CrudButtons,
   CommonInput,
   CommonSelect,
-  CommonTable,
-  CommonPagination,
 } from "../../components";
 import CommonModal from "../../components/CommonModal";
 import { formatCurrency } from "../../utils/comUtils";
@@ -114,7 +111,7 @@ export default function DividendDetailModal({
                     const parsedCode = code ? String(code).trim() : `BANK_${idx}`;
                     return { value: parsedCode, label: `${parsedCode} - ${name || parsedCode}` };
                 })}
-                showPlaceholder={false}
+                showPlaceholder={true}
             />
             <br />
 
@@ -136,22 +133,19 @@ export default function DividendDetailModal({
 
                     const parsedTicker = ticker ? String(ticker).trim() : `STCK_${idx}`;
                     const parsedName = name ? String(name).trim() : parsedTicker;
-                    const currentValue = String(localDetail.stcktea || "").trim();
-                    const isTargetMatch = currentValue === parsedTicker || currentValue === parsedName;
-
                     return {
                         value: parsedTicker,
                         label: `${parsedTicker} - ${parsedName}`
                     };
                 })}
-                showPlaceholder={false}
+                showPlaceholder={true}
             />
             <br />
 
             {/* ⭕ 배당금 */}
             <CommonInput
                 label="배당금"
-                value={formatCurrency(localDetail.dvdnd, localDetail.ntnnm)}
+                value={formatCurrency(localDetail.dvdnd, localDetail.ntnnm || localDetail.ntncd || localDetail.currency)}
                 onChange={(e) => handleLocalChange("dvdnd", e.target.value)}
             />
             <br />
@@ -159,7 +153,7 @@ export default function DividendDetailModal({
             {/* ⭕ 거래금액 */}
             <CommonInput
                 label="거래금액"
-                value={formatCurrency(localDetail.dlngamt, localDetail.ntnnm)}
+                value={formatCurrency(localDetail.dlngamt, localDetail.ntnnm || localDetail.ntncd || localDetail.currency)}
                 onChange={(e) => handleLocalChange("dlngamt", e.target.value)}
             />
             <br />

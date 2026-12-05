@@ -31,7 +31,6 @@ export default function DividendView(props) {
     setSearchBank,
     searchStock,
     setSearchStock,
-    monthlyData,
     openSave,
     setOpenSave,
     openDetail,
@@ -57,7 +56,7 @@ export default function DividendView(props) {
   } = props;
 
   return (
-    <div className="admin-page-layout">
+    <div className="admin-page-layout admin-list-layout">
     <h2>배당 내역</h2>
 
     
@@ -110,61 +109,80 @@ export default function DividendView(props) {
                             setSearchStock("");
                             await loadDividends();
                         }}>전체</button>
-                        <button className="btn btn-success" onClick={() => setOpenSave(true)}>등록</button>
                     </div>
                 </div>
     
-                <div style={{ marginBottom: 20 }}>
-                    <button className={tab === "list" ? "btn btn-primary" : "btn btn-gray"} onClick={() => setTab("list")}>거래 내역</button>
-                    &nbsp;&nbsp;&nbsp;&nbsp;
-                    <button className={tab === "chart" ? "btn btn-primary" : "btn btn-gray"} onClick={() => setTab("chart")}>그래프</button>
+                <div className="dividend-view-tabs" role="tablist" aria-label="배당 내역 보기">
+                    <button
+                        id="dividend-list-tab"
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === "list"}
+                        aria-controls="dividend-list-panel"
+                        className={tab === "list" ? "btn btn-primary" : "btn btn-gray"}
+                        onClick={() => setTab("list")}
+                    >
+                        거래 내역
+                    </button>
+                    <button
+                        id="dividend-chart-tab"
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === "chart"}
+                        aria-controls="dividend-chart-panel"
+                        className={tab === "chart" ? "btn btn-primary" : "btn btn-gray"}
+                        onClick={() => setTab("chart")}
+                    >
+                        거래금액
+                    </button>
                 </div>
     
                 {tab === "list" && (
-                    <DividendList
-                        dividends={dividends}
-                        openSave={openSave}
-                        setOpenSave={setOpenSave}
-                        openDetail={openDetail}
-                        setOpenDetail={setOpenDetail}
-                        form={form}
-                        changeForm={changeForm}
-                        detail={detail}
-                        setDetail={setDetail}
-                        changeDetail={changeDetail}
-                        banks={banks}
-                        stocks={stocks}
-                        file={file}
-                        setFile={setFile}
-                        preview={preview}
-                        setPreview={setPreview}
-                        save={save}
-                        update={update}
-                        remove={remove}
-                        
-                        page={page}
-                        total={total}
-                        pageSize={pageSize}
-                        headers={headers}
-                        computedDividends={computedDividends}
-                        loadDividends={loadDividends}
-                        searchYear={searchYear}
-                        searchMonth={searchMonth}
-                        searchBank={searchBank}
-                        searchStock={searchStock}
-                        fetchAllDividendsForDownload={fetchAllDividendsForDownload}
-
-                    />
+                    <div id="dividend-list-panel" role="tabpanel" aria-labelledby="dividend-list-tab">
+                        <DividendList
+                            dividends={dividends}
+                            openSave={openSave}
+                            setOpenSave={setOpenSave}
+                            openDetail={openDetail}
+                            setOpenDetail={setOpenDetail}
+                            form={form}
+                            changeForm={changeForm}
+                            detail={detail}
+                            setDetail={setDetail}
+                            changeDetail={changeDetail}
+                            banks={banks}
+                            stocks={stocks}
+                            file={file}
+                            setFile={setFile}
+                            preview={preview}
+                            setPreview={setPreview}
+                            save={save}
+                            update={update}
+                            remove={remove}
+                            page={page}
+                            total={total}
+                            pageSize={pageSize}
+                            headers={headers}
+                            computedDividends={computedDividends}
+                            loadDividends={loadDividends}
+                            searchYear={searchYear}
+                            searchMonth={searchMonth}
+                            searchBank={searchBank}
+                            searchStock={searchStock}
+                            fetchAllDividendsForDownload={fetchAllDividendsForDownload}
+                        />
+                    </div>
                     
                 )}
     
                 {tab === "chart" && (
-                    <DividendChart
-                        monthlyTable={monthlyTable}
-                        monthlyData={monthlyData}
-                        selectedYear={searchYear}
-                        selectedMonth={searchMonth}
-                    />
+                    <div id="dividend-chart-panel" role="tabpanel" aria-labelledby="dividend-chart-tab">
+                        <DividendChart
+                            monthlyTable={monthlyTable}
+                            selectedYear={searchYear}
+                            selectedMonth={searchMonth}
+                        />
+                    </div>
                 )}
         </div>
   );

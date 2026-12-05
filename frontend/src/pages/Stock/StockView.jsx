@@ -2,13 +2,14 @@
  * Stock 화면의 사용자 인터페이스를 렌더링한다.
  */
 
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import {
   CrudButtons,
   CommonInput,
   CommonSelect,
   CommonTable,
   CommonPagination,
+  CommonModal,
 } from "../../components";
 
 const ALCTN_OPTIONS = [
@@ -57,20 +58,29 @@ export default function StockView({
   edit,
   cancelEdit,
   remove,
-  reset,
   handleSearch,
   loadStocks,
 }) {
-  const registerSectionRef = useRef(null);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
 
-  useEffect(() => {
-    if (!editingId || !registerSectionRef.current) {
-      return;
-    }
+  const openRegistration = () => {
+    cancelEdit();
+    setRegistrationOpen(true);
+  };
 
-    registerSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    registerSectionRef.current.querySelector("select, input")?.focus();
-  }, [editingId]);
+  const closeRegistration = () => {
+    cancelEdit();
+    setRegistrationOpen(false);
+  };
+
+  const openEdit = (stock) => {
+    edit(stock);
+    setRegistrationOpen(true);
+  };
+
+  const submitRegistration = async () => {
+    if (await save()) setRegistrationOpen(false);
+  };
 
   /** 주식 화면의 사용자 동작을 처리한다. */
   const handleFormChange =
@@ -96,10 +106,10 @@ export default function StockView({
   ).map((value) => ({ value, label: value }));
 
   return (
-    <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
+    <div className="admin-page-layout admin-list-layout">
       <h2>주식 관리</h2>
 
-      <div className="m3-card search-section" style={{ order: 2 }}>
+      <div className="m3-card search-section">
         <h3>주식 검색</h3>
 
         <div className="form-row">
@@ -187,72 +197,19 @@ export default function StockView({
         </div>
       </div>
 
-      <div ref={registerSectionRef} className="m3-card register-section" style={{ order: 1 }}>
-        <h3>{editingId ? "주식 수정" : "주식 등록"}</h3>
-
-        <div className="form-row">
-          <CommonSelect
-            label="국가"
-            value={form.ntncd}
-            onChange={handleFormChange("ntncd")}
-            options={nationOptions}
-            showPlaceholder={false}
-          />
-
-          <CommonSelect
-            label="배당주기"
-            value={form.alctn}
-            onChange={handleFormChange("alctn")}
-            options={ALCTN_OPTIONS}
-            showPlaceholder={false}
-          />
-
-          <CommonSelect
-            label="사용여부"
-            value={form.useyn}
-            onChange={handleFormChange("useyn")}
-            options={USE_OPTIONS}
-            showPlaceholder={false}
-          />
-
-          <CommonInput
-            label="티커"
-            placeholder="티커"
-            value={form.stcktea}
-            onChange={handleFormChange(
-              "stcktea",
-              (v) => v.toUpperCase()
-            )}
-          />
-
-          <CommonInput
-            label="주식명"
-            placeholder="주식명"
-            value={form.stcknm}
-            onChange={handleFormChange("stcknm")}
-          />
-        </div>
-
-        <div className="form-actions">
-          <CrudButtons
-            onSave={save}
-            onReset={editingId ? cancelEdit : reset}
-            saveLabel={editingId ? "수정" : "등록"}
-            canSearch={false}
-          />
-        </div>
-      </div>
-
-      <div className="m3-card result-section" style={{ order: 3 }}>
+      <div className="m3-card result-section">
         <div className="table-header-panel">
           <h3>주식 목록 (총 {total}건 / {page}페이지)</h3>
+          <button type="button" className="btn btn-primary" onClick={openRegistration}>
+            등록
+          </button>
         </div>
 
         <CommonTable
           headers={headers}
           rows={computedStocks}
           rowKey="stckinfo_no"
-          onEdit={edit}
+          onEdit={openEdit}
           onDelete={remove}
         />
 
@@ -271,6 +228,60 @@ export default function StockView({
           }
         />
       </div>
+
+      <CommonModal
+        open={registrationOpen}
+        title={editingId ? "주식 수정" : "주식 등록"}
+        className="registration-modal"
+        onClose={closeRegistration}
+      >
+        <div className="register-modal-form">
+          <div className="register-modal-fields">
+            <CommonSelect
+              label="국가"
+              value={form.ntncd}
+              onChange={handleFormChange("ntncd")}
+              options={nationOptions}
+              showPlaceholder={true}
+            />
+            <CommonSelect
+              label="배당주기"
+              value={form.alctn}
+              onChange={handleFormChange("alctn")}
+              options={ALCTN_OPTIONS}
+              showPlaceholder={true}
+            />
+            <CommonSelect
+              label="사용여부"
+              value={form.useyn}
+              onChange={handleFormChange("useyn")}
+              options={USE_OPTIONS}
+              showPlaceholder={false}
+            />
+            <CommonInput
+              label="티커"
+              placeholder="티커"
+              value={form.stcktea}
+              onChange={handleFormChange("stcktea", (value) => value.toUpperCase())}
+            />
+            <CommonInput
+              label="주식명"
+              placeholder="주식명"
+              value={form.stcknm}
+              onChange={handleFormChange("stcknm")}
+            />
+          </div>
+          <div className="form-actions">
+            <CrudButtons
+              onSave={submitRegistration}
+              onReset={closeRegistration}
+              saveLabel={editingId ? "수정" : "등록"}
+              canSearch={false}
+              resetLabel="취소"
+            />
+          </div>
+        </div>
+      </CommonModal>
     </div>
   );
 }

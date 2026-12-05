@@ -153,11 +153,9 @@ with get_conn() as conn:
     cur.execute("""
     CREATE TABLE IF NOT EXISTS userInstitutionInputs (
         input_no VARCHAR(36) NOT NULL,
-        user_id VARCHAR(100) NOT NULL,
         bninfr_no VARCHAR(36) NOT NULL,
         item_cat_no VARCHAR(36) NOT NULL,
         input_value VARCHAR(255) NOT NULL,
-        reg_year VARCHAR(4),
         base_date DATE,
         display_order INT DEFAULT 0,
         regday TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -168,5 +166,10 @@ with get_conn() as conn:
     )
     """)
 
+    cur.execute("PRAGMA table_info(userInstitutionInputs)")
+    input_columns = {row["name"] for row in cur.fetchall()}
+    for legacy_column in ("user_id", "reg_year"):
+        if legacy_column in input_columns:
+            cur.execute(f"ALTER TABLE userInstitutionInputs DROP COLUMN {legacy_column}")
+
 print("SQLite 테이블 생성 및 성능 최적화 옵션 적용 완료")
-```

@@ -3,6 +3,7 @@
 import unittest
 
 from utils.reference_data import insert_unique_master_data
+from utils.api_response import error, success
 
 
 class FakeCursor:
@@ -63,6 +64,26 @@ class InsertUniqueMasterDataTests(unittest.TestCase):
                 ("count", ("KR",)),
                 ("insert", ("key-1", "KR", "", "")),
             ],
+        )
+
+
+class ApiResponseTests(unittest.TestCase):
+    """프론트·백엔드 공통 응답 규칙을 검증한다."""
+
+    def test_success_response_has_common_fields(self):
+        self.assertEqual(
+            success("저장 완료", saved_count=1),
+            {
+                "result": "success",
+                "message": "저장 완료",
+                "saved_count": 1,
+            },
+        )
+
+    def test_error_response_has_common_fields(self):
+        self.assertEqual(
+            error("삭제 실패"),
+            {"result": "error", "message": "삭제 실패"},
         )
 
 

@@ -35,8 +35,6 @@ export default function ItemCategoryPage() {
     } = useItemCategory();
 
     return (
-        <div className="admin-page-layout">
-
             <ItemCategoryView
                 loading={loading}
                 categories={categories}
@@ -62,7 +60,5 @@ export default function ItemCategoryPage() {
                 resetSearch={resetSearch}
                 headers={headers}
             />
-
-        </div>
     );
 }

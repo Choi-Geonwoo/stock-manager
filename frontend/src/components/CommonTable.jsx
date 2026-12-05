@@ -8,7 +8,8 @@ export default function CommonTable({
     rowKey = "id",
     onDelete,
     onEdit,
-    onRowClick
+    onRowClick,
+    loading = false,
 }) {
     /** 공통 기능의 render value 동작을 처리한다. */
     const renderValue = (value) => {
@@ -24,25 +25,25 @@ export default function CommonTable({
     };
 
     return (
-        <div className="table-wrapper" style={{ marginTop: 8 }}>
-            <table className="table" style={{ background: "#fff" }}>
+        <div className="table-wrapper">
+            <table className="table" aria-busy={loading}>
                 <thead>
                     <tr>
                         {headers.map((header, idx) => (
-                            <th key={`${header.key}_${idx}`}>{header.label}</th>
+                            <th key={`${header.key}_${idx}`} scope="col">{header.label}</th>
                         ))}
-                        {onEdit && <th>수정</th>}
-                        {onDelete && <th>삭제</th>}
+                        {onEdit && <th className="table-actions-heading" scope="col">수정</th>}
+                        {onDelete && <th className="table-actions-heading" scope="col">삭제</th>}
                     </tr>
                 </thead>
                 <tbody>
                     {rows.length === 0 ? (
-                        <tr>
+                        <tr className="table-empty-row">
                             <td
                                 colSpan={headers.length + (onEdit ? 1 : 0) + (onDelete ? 1 : 0)}
-                                style={{ textAlign: "center", padding: "20px" }}
+                                className="table-empty-state"
                             >
-                                조회된 데이터가 없습니다.
+                                {loading ? "목록을 불러오는 중입니다." : "조회된 데이터가 없습니다."}
                             </td>
                         </tr>
                     ) : (
@@ -57,14 +58,16 @@ export default function CommonTable({
                                     {headers.map((header, hIdx) => (
                                         <td key={`${header.key}_${hIdx}`}>
                                             {header.render 
-                                                ? header.render(row[header.key], row) 
+                                                ? header.render(row[header.key], row, idx) 
                                                 : renderValue(row[header.key])
                                             }
                                         </td>
                                     ))}
                                     {onEdit && (
-                                        <td>
+                                        <td className="table-actions-cell">
                                             <button
+                                                type="button"
+                                                aria-label={`${row[rowKey] ?? row[headers[0]?.key] ?? "항목"} 수정`}
                                                 className="btn btn-edit"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
@@ -76,8 +79,10 @@ export default function CommonTable({
                                         </td>
                                     )}
                                     {onDelete && (
-                                        <td>
+                                        <td className="table-actions-cell">
                                             <button
+                                                type="button"
+                                                aria-label={`${row[rowKey] ?? row[headers[0]?.key] ?? "항목"} 삭제`}
                                                 className="btn btn-delete"
                                                 onClick={(e) => {
                                                     e.stopPropagation();

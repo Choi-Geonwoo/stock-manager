@@ -2,11 +2,13 @@
  * Nation 화면의 사용자 인터페이스를 렌더링한다.
  */
 
+import { useState } from "react";
 import {
   CrudButtons,
   CommonInput,
   CommonSelect,
   CommonTable,
+  CommonModal,
 } from "../../components";
 
 /**
@@ -30,11 +32,27 @@ export default function NationView({
   resetSearch,
   headers,
 }) {
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+
+  const openRegistration = () => {
+    resetForm();
+    setRegistrationOpen(true);
+  };
+
+  const closeRegistration = () => {
+    resetForm();
+    setRegistrationOpen(false);
+  };
+
+  const submitRegistration = async () => {
+    if (await save()) setRegistrationOpen(false);
+  };
+
   return (
-    <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
+    <div className="admin-page-layout admin-list-layout">
       <h2>국가 관리</h2>
 
-      <div className="m3-card search-section" style={{ order: 2 }}>
+      <div className="m3-card search-section">
         <h3>국가 검색</h3>
 
         <div className="form-row">
@@ -60,70 +78,12 @@ export default function NationView({
         </div>
       </div>
 
-      <div className="m3-card register-section" style={{ order: 1 }}>
-        <h3>국가 등록</h3>
-
-        <div className="form-row">
-          <CommonSelect
-            label="사용여부"
-            value={form.useyn}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                useyn: e.target.value,
-              })
-            }
-            options={[
-              {
-                value: "Y",
-                label: "사용",
-              },
-              {
-                value: "N",
-                label: "미사용",
-              },
-            ]}
-            showPlaceholder={false}
-          />
-
-          <CommonInput
-            label="국가코드"
-            placeholder="국가코드"
-            value={form.ntncd}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                ntncd: e.target.value,
-              })
-            }
-          />
-
-          <CommonInput
-            label="국가명"
-            placeholder="국가명"
-            value={form.ntnnm}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                ntnnm: e.target.value,
-              })
-            }
-          />
-
-        </div>
-
-        <div className="form-actions">
-          <CrudButtons
-            onSave={save}
-            onReset={resetForm}
-            canSearch={false}
-          />
-        </div>
-      </div>
-
-      <div className="m3-card result-section" style={{ order: 3 }}>
+      <div className="m3-card result-section">
         <div className="table-header-panel">
           <h3>국가 목록 (총 {nations.length}건)</h3>
+          <button type="button" className="btn btn-primary" onClick={openRegistration}>
+            등록
+          </button>
         </div>
 
         <CommonTable
@@ -133,6 +93,48 @@ export default function NationView({
           onDelete={remove}
         />
       </div>
+
+      <CommonModal
+        open={registrationOpen}
+        title="국가 등록"
+        className="registration-modal"
+        onClose={closeRegistration}
+      >
+        <div className="register-modal-form">
+          <div className="register-modal-fields">
+            <CommonSelect
+              label="사용여부"
+              value={form.useyn}
+              onChange={(e) => setForm({ ...form, useyn: e.target.value })}
+              options={[
+                { value: "Y", label: "사용" },
+                { value: "N", label: "미사용" },
+              ]}
+              showPlaceholder={false}
+            />
+            <CommonInput
+              label="국가코드"
+              placeholder="국가코드"
+              value={form.ntncd}
+              onChange={(e) => setForm({ ...form, ntncd: e.target.value })}
+            />
+            <CommonInput
+              label="국가명"
+              placeholder="국가명"
+              value={form.ntnnm}
+              onChange={(e) => setForm({ ...form, ntnnm: e.target.value })}
+            />
+          </div>
+          <div className="form-actions">
+            <CrudButtons
+              onSave={submitRegistration}
+              onReset={closeRegistration}
+              canSearch={false}
+              resetLabel="취소"
+            />
+          </div>
+        </div>
+      </CommonModal>
     </div>
   );
 }

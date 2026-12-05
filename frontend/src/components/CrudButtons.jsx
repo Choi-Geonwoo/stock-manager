@@ -8,13 +8,14 @@ export default function CrudButtons({
     onReset,
     canSearch = true,
     canSave = true,
-    saveLabel = "등록"
+    saveLabel = "등록",
+    resetLabel = "초기화",
 }) {
     return (
         <>
-            {canSearch && <button className="btn btn-search" onClick={onSearch}>검색</button>}
-            {canSave && <button className="btn btn-register" onClick={onSave}>{saveLabel}</button>}
-            <button className="btn btn-reset" onClick={onReset}>초기화</button>
+            {canSearch && <button type="button" className="btn btn-search" onClick={onSearch}>검색</button>}
+            {canSave && <button type="button" className="btn btn-register" onClick={onSave}>{saveLabel}</button>}
+            <button type="button" className="btn btn-reset" onClick={onReset}>{resetLabel}</button>
         </>
     );
 }

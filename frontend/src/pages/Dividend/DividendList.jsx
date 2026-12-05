@@ -49,8 +49,6 @@ export default function DividendList({
     const handleRowClick = (row) => {
         if (!row) return;
 
-        console.log("👉 클릭된 행(row)의 실제 데이터 구조:", row);
-
         let alctndlngdsctn_no = "";
         let bncd = "";
         let stcktea = "";
@@ -126,20 +124,28 @@ export default function DividendList({
         // 팝업창 열기
         setOpenDetail(true);
     };
-    //console.log(headers);
     return (
         <div className="dividend-list-wrapper">
             <div className="m3-card result-section">
             <div className="table-header-panel">
                 <h3>배당 내역 (총 {total}건 / {page}페이지)</h3>
-                <CommonExcelDownloadButton
-                    rows={computedDividends}
-                    headers={headers}
-                    fileName={`배당_내역_${searchYear || "전체"}_${searchMonth || "전체"}.xlsx`}
-                    sheetName="배당내역"
-                    disabled={computedDividends.length === 0}
-                    fetchRows={fetchAllDividendsForDownload}
-                />
+                <div className="table-header-actions">
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => setOpenSave(true)}
+                    >
+                        등록
+                    </button>
+                    <CommonExcelDownloadButton
+                        rows={computedDividends}
+                        headers={headers}
+                        fileName={`배당_내역_${searchYear || "전체"}_${searchMonth || "전체"}.xlsx`}
+                        sheetName="배당내역"
+                        disabled={computedDividends.length === 0}
+                        fetchRows={fetchAllDividendsForDownload}
+                    />
+                </div>
             </div>
 
             <CommonTable 

@@ -1,11 +1,8 @@
-/**
- * 애플리케이션의 공통 레이아웃과 페이지 라우팅을 구성한다.
- */
-
 import {
     BrowserRouter,
     Routes,
-    Route
+    Route,
+    Navigate
 } from "react-router-dom";
 
 import MenuBar from "./components/MenuBar";
@@ -17,6 +14,7 @@ import StockPage from "./pages/Stock/StockPage";
 import StockPricePage from "./pages/StockPrice/StockPricePage";
 import TradePage from "./pages/Trade/TradePage";
 import DividendPage from "./pages/Dividend/DividendPage";
+import DartFinancialsPage from "./pages/DartFinancials/DartFinancialsPage";
 import CalendarPage from "./pages/Calendar/CalendarPage";
 import BalancePage from "./pages/Balance/BalancePage";
 import ItemCategoryPage from "./pages/ItemCategory/ItemCategoryPage";
@@ -57,8 +55,13 @@ export default function App() {
                         />
 
                         <Route
-                            path="/스케줄"
+                            path="/stock-schedule"
                             element={<StockPricePage />}
+                        />
+
+                        <Route
+                            path="/스케줄"
+                            element={<Navigate to="/stock-schedule" replace />}
                         />
 
                         <Route
@@ -69,6 +72,11 @@ export default function App() {
                         <Route
                             path="/dividend"
                             element={<DividendPage />}
+                        />
+
+                        <Route
+                            path="/dart-financials"
+                            element={<DartFinancialsPage />}
                         />
 
                         <Route  
@@ -98,67 +106,4 @@ export default function App() {
         </BrowserRouter>
     );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

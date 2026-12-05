@@ -53,12 +53,12 @@ export function useNation() {
   const save = async () => {
     if (!form.ntncd.trim()) {
       alert("국가코드를 입력하세요.");
-      return;
+      return false;
     }
 
     if (!form.ntnnm.trim()) {
       alert("국가명을 입력하세요.");
-      return;
+      return false;
     }
 
     try {
@@ -68,9 +68,11 @@ export function useNation() {
 
       resetForm();
       loadNations();
+      return true;
     } catch (err) {
       console.error("저장 실패:", err);
       alert("저장 중 오류가 발생했습니다.");
+      return false;
     }
   };
 
@@ -108,7 +110,11 @@ export function useNation() {
   };
 
   const headers = [
-    { key: "ntninfo_no", label: "거래번호" },
+    {
+      key: "row_index",
+      label: "순번",
+      render: (value, row, index) => index + 1,
+    },
     { key: "ntncd", label: "국가코드" },
     { key: "ntnnm", label: "국가명" },
     {

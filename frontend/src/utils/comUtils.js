@@ -2,50 +2,79 @@
  * 공통 값 정규화와 날짜·통화 표시 기능을 제공한다.
  */
 
+const currencyConfigs = [
+    {
+        code: "KRW",
+        locale: "ko-KR",
+        symbol: "₩",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+        aliases: ["한국", "대한민국", "korea", "southkorea", "korearepublicof", "republicofkorea", "rok", "kr", "kor", "krw", "₩", "원"],
+    },
+    {
+        code: "USD",
+        locale: "en-US",
+        symbol: "$",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+        aliases: ["미국", "unitedstates", "unitedstatesofamerica", "america", "us", "usa", "usd", "$", "달러"],
+    },
+    {
+        code: "JPY",
+        locale: "ja-JP",
+        symbol: "¥",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+        aliases: ["일본", "japan", "jp", "jpn", "jpy", "¥", "엔"],
+    },
+    {
+        code: "EUR",
+        locale: "de-DE",
+        symbol: "€",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+        aliases: ["유럽", "europe", "eurozone", "eu", "eur", "€", "유로"],
+    },
+    {
+        code: "GBP",
+        locale: "en-GB",
+        symbol: "£",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+        aliases: ["영국", "unitedkingdom", "greatbritain", "britain", "uk", "gb", "gbr", "gbp", "£", "파운드"],
+    },
+];
+
+const normalizeCurrencyKey = (value) =>
+    String(value ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9가-힣₩$¥€£]/g, "");
+
+const getCurrencyConfig = (nation) => {
+    const normalized = normalizeCurrencyKey(nation);
+    return currencyConfigs.find((config) =>
+        config.aliases.some((alias) => normalizeCurrencyKey(alias) === normalized)
+    );
+};
+
+/** 국가명 또는 국가 코드에 해당하는 통화 코드를 반환한다. */
+export function getCurrencyCodeByNation(nation) {
+    return getCurrencyConfig(nation)?.code ?? null;
+}
+
 export const formatCurrency = (value, nation) => {
     const amount = Number(value || 0);
-  const normalizedNation = String(nation || "").replace(/\s+/g, "").toUpperCase();
+    const config = getCurrencyConfig(nation);
 
-  switch (normalizedNation) {
-    case "한국":
-    case "KR":
-    case "KOR":
-            return new Intl.NumberFormat("ko-KR", {
-                style: "currency",
-                currency: "KRW",
-                maximumFractionDigits: 0,
-            }).format(amount);
+    if (!config) return amount.toLocaleString();
 
-        case "미국":
-        case "US":
-        case "USA":
-            return new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-                minimumFractionDigits: 0, // 정수면 소수점 표시 안 함
-                maximumFractionDigits: 2, // 소수점 있으면 최대 2자리
-            }).format(amount);
-
-        case "일본":
-        case "JP":
-            return new Intl.NumberFormat("ja-JP", {
-                style: "currency",
-                currency: "JPY",
-                maximumFractionDigits: 0,
-            }).format(amount);
-
-        case "유럽":
-        case "EU":
-            return new Intl.NumberFormat("de-DE", {
-                style: "currency",
-                currency: "EUR",
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 2,
-            }).format(amount);
-
-        default:
-            return amount.toLocaleString();
-    }
+    return new Intl.NumberFormat(config.locale, {
+        style: "currency",
+        currency: config.code,
+        minimumFractionDigits: config.minimumFractionDigits,
+        maximumFractionDigits: config.maximumFractionDigits,
+    }).format(amount);
 };
 
 
@@ -63,11 +92,6 @@ export function normalizeList(responseData) {
   return [];
 }
 
-/** 공통 값을 화면 표시 형식으로 변환한다. */
-export function formatCurrency_old(value) {
-  return Number(value || 0).toLocaleString();
-}
-
 /**
  * 환율을 적용하여 KRW 통화로 포맷한다.
  * nation이 한국이면 그대로 KRW로 표시하고,
@@ -75,9 +99,7 @@ export function formatCurrency_old(value) {
  */
 export const formatCurrencyToKRW = (value, nation, exchangeRate = 1) => {
   const amount = Number(value || 0);
-  const normalizedNation = String(nation || "").replace(/\s+/g, "").toUpperCase();
-
-  const isKorean = normalizedNation === "한국" || normalizedNation === "KR" || normalizedNation === "KOR";
+  const isKorean = getCurrencyCodeByNation(nation) === "KRW";
   const krwAmount = isKorean ? amount : amount * Number(exchangeRate || 1);
 
   return new Intl.NumberFormat("ko-KR", {
@@ -89,49 +111,7 @@ export const formatCurrencyToKRW = (value, nation, exchangeRate = 1) => {
 
 /** 국가 코드에 해당하는 통화 기호를 반환한다. */
 export function getCurrencySymbol(countryName = "") {
-  const normalized = String(countryName).replace(/\s+/g, "").toLowerCase();
-
-  if (
-    normalized.includes("미국") ||
-    normalized.includes("usa") ||
-    normalized.includes("us")
-  ) {
-    return "$";
-  }
-
-  if (
-    normalized.includes("한국") ||
-    normalized.includes("korea") ||
-    normalized.includes("kr")
-  ) {
-    return "₩";
-  }
-
-  if (
-    normalized.includes("일본") ||
-    normalized.includes("japan") ||
-    normalized.includes("jp")
-  ) {
-    return "¥";
-  }
-
-  if (
-    normalized.includes("영국") ||
-    normalized.includes("uk") ||
-    normalized.includes("britain")
-  ) {
-    return "£";
-  }
-
-  if (
-    normalized.includes("유럽") ||
-    normalized.includes("euro") ||
-    normalized.includes("eu")
-  ) {
-    return "€";
-  }
-
-  return "₩";
+  return getCurrencyConfig(countryName)?.symbol ?? "₩";
 }
 
 /** 날짜에서 연월 키를 생성한다. */

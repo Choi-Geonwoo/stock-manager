@@ -17,7 +17,7 @@ export default function RecentDividendList({ rows }) {
       <div key={row.alctndlngdsctn_no} className="recent-row">
         <div>{formatDate(row.dlngymd)}</div>
         <div>{row.stcktea}</div>
-        <div>{formatCurrency(row.dvdnd)}</div>
+        <div>{formatCurrency(row.dvdnd, row.ntnnm || row.ntncd || row.currency)}</div>
       </div>
     ));
 }

@@ -2,11 +2,13 @@
  * Bank 화면의 사용자 인터페이스를 렌더링한다.
  */
 
+import { useState } from "react";
 import {
   CrudButtons,
   CommonInput,
   CommonSelect,
   CommonTable,
+  CommonModal,
 } from "../../components";
 
 /**
@@ -30,11 +32,27 @@ export default function BankView({
   loadBanks,
   headers,
 }) {
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+
+  const openRegistration = () => {
+    resetForm();
+    setRegistrationOpen(true);
+  };
+
+  const closeRegistration = () => {
+    resetForm();
+    setRegistrationOpen(false);
+  };
+
+  const submitRegistration = async () => {
+    if (await save()) setRegistrationOpen(false);
+  };
+
   return (
-    <div className="admin-page-layout" style={{ display: "flex", flexDirection: "column" }}>
+    <div className="admin-page-layout admin-list-layout">
       <h2>은행·증권 관리</h2>
 
-      <div className="m3-card search-section" style={{ order: 2 }}>
+      <div className="m3-card search-section">
         <h3>은행·증권 검색</h3>
 
         <div className="form-row">
@@ -97,65 +115,12 @@ export default function BankView({
         </div>
       </div>
 
-      <div className="m3-card register-section" style={{ order: 1 }}>
-        <h3>
-          은행·증권 등록
-        </h3>
-
-        <div className="form-row">
-          <CommonSelect
-            label="사용여부"
-            value={form.useyn}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                useyn: e.target.value,
-              })
-            }
-            options={[
-              { value: "Y", label: "사용" },
-              { value: "N", label: "미사용" },
-            ]}
-            showPlaceholder={false}
-          />
-
-          <CommonInput
-            label="은행·증권명"
-            value={form.bnnm}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                bnnm: e.target.value,
-              })
-            }
-          />
-
-          <CommonInput
-            label="은행코드"
-            value={form.bncd}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                bncd:
-                  e.target.value,
-              })
-            }
-          />
-
-        </div>
-
-        <div className="form-actions">
-          <CrudButtons
-            onSave={save}
-            onReset={resetForm}
-            canSearch={false}
-          />
-        </div>
-      </div>
-
-      <div className="m3-card result-section" style={{ order: 3 }}>
+      <div className="m3-card result-section">
         <div className="table-header-panel">
           <h3>은행·증권 목록 (총 {banks.length}건)</h3>
+          <button type="button" className="btn btn-primary" onClick={openRegistration}>
+            등록
+          </button>
         </div>
 
         <CommonTable
@@ -166,6 +131,45 @@ export default function BankView({
         />
       </div>
 
+      <CommonModal
+        open={registrationOpen}
+        title="은행·증권 등록"
+        className="registration-modal"
+        onClose={closeRegistration}
+      >
+        <div className="register-modal-form">
+          <div className="register-modal-fields">
+            <CommonSelect
+              label="사용여부"
+              value={form.useyn}
+              onChange={(e) => setForm({ ...form, useyn: e.target.value })}
+              options={[
+                { value: "Y", label: "사용" },
+                { value: "N", label: "미사용" },
+              ]}
+              showPlaceholder={false}
+            />
+            <CommonInput
+              label="은행·증권명"
+              value={form.bnnm}
+              onChange={(e) => setForm({ ...form, bnnm: e.target.value })}
+            />
+            <CommonInput
+              label="은행코드"
+              value={form.bncd}
+              onChange={(e) => setForm({ ...form, bncd: e.target.value })}
+            />
+          </div>
+          <div className="form-actions">
+            <CrudButtons
+              onSave={submitRegistration}
+              onReset={closeRegistration}
+              canSearch={false}
+              resetLabel="취소"
+            />
+          </div>
+        </div>
+      </CommonModal>
     </div>
   );
 }

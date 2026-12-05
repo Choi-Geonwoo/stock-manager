@@ -5,6 +5,7 @@
 export { default as CommonInput } from "./CommonInput";
 export { default as CommonSelect } from "./CommonSelect";
 export { default as CommonTable } from "./CommonTable";
+export { default as CommonModal } from "./CommonModal";
 export { default as CrudButtons } from "./CrudButtons";
 export { default as CommonPagination } from "./CommonPagination";
 

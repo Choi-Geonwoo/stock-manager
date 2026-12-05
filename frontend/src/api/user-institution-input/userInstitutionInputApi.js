@@ -3,6 +3,10 @@ import axiosInstance from "../axiosInstance";
 const PATH = "/user-institution-inputs";
 
 export const userInstitutionInputApi = {
+    // 전체 날짜별 자산 스냅샷 조회
+    getAllUserInstitutionInputs: () =>
+        axiosInstance.get(`${PATH}/snapshots`),
+
     // 자산 입력 목록 조회
     getUserInstitutionInputs: (page = 1, size = 10, filters = {}) => {
         const params = new URLSearchParams();
@@ -15,20 +19,18 @@ export const userInstitutionInputApi = {
     },
 
     // 특정 기관의 자산 입력 목록 조회 (카드 그리드용)
-    getInputsByInstitution: (bninfrNo, userId = "", regYear = "") => {
-        const params = new URLSearchParams();
-        if (userId) params.append("user_id", userId);
-        if (regYear) params.append("reg_year", regYear);
-        return axiosInstance.get(`${PATH}/by-institution/${bninfrNo}?${params.toString()}`);
+    getInputsByInstitution: (bninfrNo) => {
+        return axiosInstance.get(`${PATH}/by-institution/${bninfrNo}`);
     },
 
     // 특정 카테고리의 자산 입력 목록 조회
-    getInputsByCategory: (itemCatNo, userId = "", regYear = "") => {
-        const params = new URLSearchParams();
-        if (userId) params.append("user_id", userId);
-        if (regYear) params.append("reg_year", regYear);
-        return axiosInstance.get(`${PATH}/by-category/${itemCatNo}?${params.toString()}`);
+    getInputsByCategory: (itemCatNo) => {
+        return axiosInstance.get(`${PATH}/by-category/${itemCatNo}`);
     },
+
+    // 카드 그리드에서 입력한 데이터를 트랜잭션 단위로 저장
+    saveUserInstitutionInputs: (data) =>
+        axiosInstance.post(`${PATH}/batch`, data),
 
     // 단일 자산 입력 조회
     getUserInstitutionInput: (inputNo) =>

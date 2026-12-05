@@ -3,12 +3,13 @@
 import asyncio
 import os
 from contextlib import asynccontextmanager
-from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 
+from database import load_env_file
 from middlewares import LoggingMiddleware
 from routers.balance import router as balance_router
 from routers.bank import router as bank_router
@@ -25,14 +26,7 @@ from services.stock_price_service import initialize_stock_price_schedule
 from utils.stock_price_scheduler import run_stock_price_scheduler
 from utils.upload_storage import UPLOAD_DIRECTORY
 
-env_path = Path(__file__).resolve().parent.parent / ".env"
-if env_path.exists():
-    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+load_env_file()
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -50,6 +44,25 @@ async def lifespan(_app):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(_request: Request, exc: HTTPException):
+    """HTTP 예외를 프론트가 처리하기 쉬운 공통 응답 형식으로 변환한다."""
+    message = exc.detail if isinstance(exc.detail, str) else "요청을 처리할 수 없습니다."
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"result": "error", "message": message},
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(_request: Request, _exc: Exception):
+    """처리되지 않은 서버 오류의 상세 정보를 응답에서 숨긴다."""
+    return JSONResponse(
+        status_code=500,
+        content={"result": "error", "message": "서버 내부 오류가 발생했습니다."},
+    )
 
 app.add_middleware(LoggingMiddleware)
 
@@ -82,4 +95,3 @@ app.include_router(calendar_router)
 app.include_router(balance_router)
 app.include_router(item_category_router)
 app.include_router(user_institution_input_router)
-

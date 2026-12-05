@@ -4,11 +4,8 @@
 
 import { useImageUpload } from "../../hooks/dividend/useImageUpload";
 import {
-  CrudButtons,
   CommonInput,
   CommonSelect,
-  CommonTable,
-  CommonPagination,
 } from "../../components";
 import CommonModal from "../../components/CommonModal";
 
@@ -60,7 +57,7 @@ export default function DividendSaveModal({
                         label: normalizedCode && name ? `${normalizedCode} - ${name}` : (name || normalizedCode || "선택")
                     };
                 })}
-                showPlaceholder={false}
+                showPlaceholder={true}
             />
 
             {/* ⭕ 티커 드롭다운 방어 코드 반영 */}
@@ -77,7 +74,7 @@ export default function DividendSaveModal({
                         label: normalizedTicker && name ? `${normalizedTicker} - ${name}` : (name || normalizedTicker || "선택")
                     };
                 })}
-                showPlaceholder={false}
+                showPlaceholder={true}
             />
 
             <CommonInput

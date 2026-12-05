@@ -15,18 +15,12 @@ export default function BalancePage() {
     } = useBalance();
 
     return (
-        <div className="admin-page-layout">
-
-            <h2>잔고 관리</h2>
-            <div className="m3-card result-section">
-
+        <div className="admin-page-layout admin-list-layout">
             <BalanceView
                 loading={loading}
                 balanceList={balanceList}
                 dividendRecoveryByStock={dividendRecoveryByStock}
             />
-
-            </div>
         </div>
     );
 }

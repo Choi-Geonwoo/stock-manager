@@ -14,6 +14,11 @@ export const getPrices = (page, size, filters = {}) => {
 // 주가 동기화 (수집)
 export const syncPrices = () => axiosInstance.post("/stock-price/sync");
 
+// 주가 스케줄 조회 및 저장
+export const getSchedule = () => axiosInstance.get("/stock-price/schedule");
+export const saveSchedule = (schedule) =>
+  axiosInstance.put("/stock-price/schedule", schedule);
+
 // 최신 환율 조회
 export const getLatestExchangeRate = (base = "USD", target = "KRW") =>
   axiosInstance.get(`/exchange-rate/latest?base=${base}&target=${target}`);
@@ -34,6 +39,8 @@ export const syncExchangeRate = (base = "USD", target = "KRW") =>
 export const stockPriceService = {
   getPrices,
   syncPrices,
+  getSchedule,
+  saveSchedule,
   getLatestExchangeRate,
   getExchangeRateHistory,
   syncExchangeRate,

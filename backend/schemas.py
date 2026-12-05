@@ -1,6 +1,6 @@
 """API 요청과 응답에 사용하는 데이터 스키마를 정의한다."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel
 
@@ -49,7 +49,6 @@ class StockCreate(BaseModel):
 
 class StockUpdate(StockCreate):
     """종목 수정 요청에 사용하는 필드."""
-    pass
 
 
 class StockResponse(BaseModel):
@@ -145,14 +144,12 @@ class DividendUpdate(BaseModel):
 # 항목/상품 카테고리
 class ItemCategoryCreate(BaseModel):
     """항목/상품 카테고리 등록 요청에 사용하는 필드."""
-    cat_cd: str
     cat_nm: str
     useyn: str = "Y"
 
 
 class ItemCategoryUpdate(ItemCategoryCreate):
     """항목/상품 카테고리 수정 요청에 사용하는 필드."""
-    pass
 
 
 class ItemCategoryResponse(BaseModel):
@@ -167,38 +164,36 @@ class ItemCategoryResponse(BaseModel):
 # 자산 입력 (사용자 기관별 입력)
 class UserInstitutionInputCreate(BaseModel):
     """자산 입력 등록 요청에 사용하는 필드."""
-    user_id: str
     bninfr_no: str
     item_cat_no: str
     input_value: str
-    reg_year: str = ""
-    base_date: str = ""
+    base_date: date | None = None
     display_order: int = 0
 
 
 class UserInstitutionInputUpdate(BaseModel):
     """자산 입력 수정 요청에 사용하는 필드."""
-    input_no: str
-    user_id: str
     bninfr_no: str
     item_cat_no: str
     input_value: str
-    reg_year: str = ""
-    base_date: str = ""
+    base_date: date | None = None
     display_order: int = 0
+
+
+class UserInstitutionInputBatchItem(UserInstitutionInputCreate):
+    """자산 입력 일괄 저장 항목."""
+    input_no: str | None = None
 
 
 class UserInstitutionInputResponse(BaseModel):
     """자산 입력 조회 응답에 포함되는 필드."""
     input_no: str
-    user_id: str
     bninfr_no: str
     bnnm: str
     item_cat_no: str
     category_name: str
     input_value: str
-    reg_year: str
-    base_date: str
+    base_date: date | None = None
     display_order: int
-    regday: str
-    mdfcnday: str
+    regday: datetime | None = None
+    mdfcnday: datetime | None = None

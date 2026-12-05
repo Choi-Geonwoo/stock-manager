@@ -63,12 +63,12 @@ export function useBank() {
   const save = async () => {
     if (!form.bncd.trim()) {
       alert("은행·증권코드를 입력하세요.");
-      return;
+      return false;
     }
 
     if (!form.bnnm.trim()) {
       alert("은행·증권명을 입력하세요.");
-      return;
+      return false;
     }
 
     try {
@@ -81,9 +81,11 @@ export function useBank() {
 
       resetForm();
       loadBanks();
+      return true;
     } catch (err) {
       console.error("저장 실패:", err);
       alert("저장 중 오류가 발생했습니다.");
+      return false;
     }
   };
 
@@ -117,8 +119,9 @@ export function useBank() {
 
   const headers = [
     {
-      key: "bninfr_no",
-      label: "거래번호",
+      key: "row_index",
+      label: "순번",
+      render: (value, row, index) => index + 1,
     },
     {
       key: "bncd",
