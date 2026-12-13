@@ -4,6 +4,8 @@
 
 import axiosInstance from "../axiosInstance";
 
+import { sharedGet } from "../sharedGet";
+
 const PATH = "/dividend";
 
 export const dividendsService = {
@@ -17,16 +19,7 @@ export const dividendsService = {
         bank = "",
         stock = ""
     ) =>
-        axiosInstance.get("/dividend", {
-            params: {
-                page,
-                size,
-                year,
-                month,
-                bank,
-                stock,
-            },
-        }),
+        sharedGet(PATH, { page, size, year, month, bank, stock }),
 
 
     /** 배당 데이터를 조회하거나 불러온다. */

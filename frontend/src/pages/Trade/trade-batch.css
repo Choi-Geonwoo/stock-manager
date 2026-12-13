@@ -1,0 +1,54 @@
+.modal-box.registration-modal.trade-batch:has(.modal-content) {
+  width: min(1280px, 100%);
+}
+
+.trade-batch-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.trade-batch-scroll {
+  overflow: auto;
+  max-height: 50vh;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.trade-batch table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 1080px;
+  border-spacing: 0;
+}
+
+.trade-batch :is(th, td) {
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.trade-batch thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-subtle);
+  z-index: 1;
+  height: 40px;
+  font-size: 13px;
+}
+
+.trade-batch thead :is(th:first-child, th:last-child) { width: 52px; }
+.trade-batch thead th:nth-child(2) { width: 164px; }
+.trade-batch thead th:nth-child(3) { width: 16%; }
+.trade-batch thead th:nth-child(4) { width: 20%; }
+.trade-batch thead th:nth-child(5) { width: 124px; }
+.trade-batch thead th:nth-child(6) { width: 92px; }
+.trade-batch thead th:nth-child(8) { width: 96px; }
+.trade-batch tbody tr:focus-within { background: var(--brand-soft); }
+.trade-batch input[type="text"] { text-align: right; }
+.trade-batch .btn-delete { width: 36px; padding: 0; }
+.trade-batch .modal-footer { padding-top: 0; }
+.trade-batch :is(.modal-footer, .trade-batch-toolbar) .btn {
+  min-width: 80px;
+  height: var(--control-height);
+}

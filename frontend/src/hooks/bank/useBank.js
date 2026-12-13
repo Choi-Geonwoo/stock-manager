@@ -72,15 +72,21 @@ export function useBank() {
     }
 
     try {
-      const res =
-        await bankService.createBank(form);
+      const { bninfr_no, ...data } = form;
+      const res = bninfr_no
+        ? await bankService.updateBank(bninfr_no, data)
+        : await bankService.createBank(data);
+      if (res.data?.result !== "success") {
+        alert(res.data?.message || "저장에 실패했습니다.");
+        return false;
+      }
 
       alert(
         res.data?.message || "저장되었습니다."
       );
 
       resetForm();
-      loadBanks();
+      await search();
       return true;
     } catch (err) {
       console.error("저장 실패:", err);

@@ -63,6 +63,11 @@ export function getCurrencyCodeByNation(nation) {
     return getCurrencyConfig(nation)?.code ?? null;
 }
 
+/** 저장된 시각을 원본 시간대 기준으로 초까지 표시한다. */
+export function formatRecordedAt(value) {
+    return value ? String(value).replace("T", " ").slice(0, 19) : "미조회";
+}
+
 export const formatCurrency = (value, nation) => {
     const amount = Number(value || 0);
     const config = getCurrencyConfig(nation);

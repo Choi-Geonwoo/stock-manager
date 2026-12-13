@@ -4,24 +4,23 @@
 
 import axiosInstance from "../axiosInstance";
 
+import { sharedGet } from "../sharedGet";
+
 const PATH = "/trade";
 
 export const tradeService = {
 
     /** 거래 데이터를 조회하거나 불러온다. */
     getTrades: (page = 1, size = 10) =>
-        axiosInstance.get(PATH, {
-            params: {
-                page,
-                size
-            }
-        }),
+        sharedGet(PATH, { page, size }),
 
     /** 거래 데이터를 조회하거나 불러온다. */
     getTrade: (id) =>
         axiosInstance.get(`${PATH}/${id}`),
 
     /** 입력값을 확인하고 거래 데이터를 등록한다. */
+    createTrades: (rows) => axiosInstance.post(PATH + "/batch", rows),
+
     createTrade: (data) =>
         axiosInstance.post(PATH, data),
 

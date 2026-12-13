@@ -152,6 +152,7 @@ export default function DividendList({
                 headers={headers} 
                 rows={computedDividends} 
                 rowKey="alctndlngdsctn_no"
+                onEdit={handleRowClick}
                 onRowClick={handleRowClick} 
             />
             {/* 페이징 부분 */}

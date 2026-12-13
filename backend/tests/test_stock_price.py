@@ -5,15 +5,15 @@ import unittest
 from datetime import datetime
 from unittest.mock import AsyncMock, patch
 
-from services.stock_price_service import (
+from domains.market.stock_price_service import (
     claim_stock_price_schedule_run,
-    get_stock_price_schedule,
+    list_stock_price_schedules,
     save_stock_price_schedule,
     sync_exchange_rate,
     sync_stock_prices,
 )
-from sql.stock_price_sql import UPSERT_STOCK_PRICE_SCHEDULE
-from utils.stock_price_scheduler import (
+from domains.market.stock_price_sql import UPSERT_STOCK_PRICE_SCHEDULE
+from domains.market.stock_price_scheduler import (
     SEOUL_TIMEZONE,
     is_schedule_due,
     run_stock_price_scheduler,
@@ -29,6 +29,9 @@ class FakeCursor:
 
     def execute(self, query, params=None):
         self.executed.append((query, params))
+
+    def fetchone(self):
+        return {"table_name": self.executed[-1][1][0]}
 
     def close(self):
         self.closed = True
@@ -63,9 +66,9 @@ class SyncExchangeRateTests(unittest.TestCase):
         connection = FakeConnection()
 
         with (
-            patch("services.stock_price_service.get_conn", return_value=connection),
+            patch("domains.market.stock_price_service.get_conn", return_value=connection),
             patch(
-                "services.stock_price_service.fetch_exchange_rate",
+                "domains.market.stock_price_service.fetch_exchange_rate",
                 return_value=(1490.25, None),
             ) as fetch_rate,
         ):
@@ -83,9 +86,9 @@ class SyncExchangeRateTests(unittest.TestCase):
         connection = FakeConnection()
 
         with (
-            patch("services.stock_price_service.get_conn", return_value=connection),
+            patch("domains.market.stock_price_service.get_conn", return_value=connection),
             patch(
-                "services.stock_price_service.fetch_exchange_rate",
+                "domains.market.stock_price_service.fetch_exchange_rate",
                 return_value=(None, "환율 조회 실패"),
             ),
         ):
@@ -103,7 +106,7 @@ class SaveStockPriceScheduleTests(unittest.TestCase):
     def test_save_daily_schedule_persists_selected_time(self):
         connection = FakeConnection()
 
-        with patch("services.stock_price_service.get_conn", return_value=connection):
+        with patch("domains.market.stock_price_service.get_conn", return_value=connection):
             result = save_stock_price_schedule("DAILY", 5, 8, 30)
 
         query, params = connection.test_cursor.executed[-1]
@@ -116,7 +119,7 @@ class SaveStockPriceScheduleTests(unittest.TestCase):
     def test_save_hourly_schedule_persists_interval_and_minute(self):
         connection = FakeConnection()
 
-        with patch("services.stock_price_service.get_conn", return_value=connection):
+        with patch("domains.market.stock_price_service.get_conn", return_value=connection):
             result = save_stock_price_schedule("HOURLY_INTERVAL", 3, 0, 15)
 
         query, params = connection.test_cursor.executed[-1]
@@ -181,19 +184,24 @@ class StockPriceSchedulerTests(unittest.IsolatedAsyncioTestCase):
         sync_result = {"result": "success", "message": "updated"}
 
         async def run_in_thread(function, *args):
-            if function is get_stock_price_schedule:
-                return schedule
+            if function is list_stock_price_schedules:
+                return [
+                    dict(schedule, schedule_id=1),
+                    dict(schedule, schedule_id=2, enabled=False),
+                    dict(schedule, schedule_id=3, schedule_type="HOURLY_INTERVAL", interval_hours=2),
+                ]
             if function is claim_stock_price_schedule_run:
+                self.assertEqual(args[0], [1, 3])
                 return True
             if function is sync_stock_prices:
                 return sync_result
             self.fail(f"Unexpected scheduled function: {function}")
 
         with (
-            patch("utils.stock_price_scheduler.datetime") as clock,
-            patch("utils.stock_price_scheduler.asyncio.to_thread", side_effect=run_in_thread) as run_thread,
+            patch("domains.market.stock_price_scheduler.datetime") as clock,
+            patch("domains.market.stock_price_scheduler.asyncio.to_thread", side_effect=run_in_thread) as run_thread,
             patch(
-                "utils.stock_price_scheduler.asyncio.sleep",
+                "domains.market.stock_price_scheduler.asyncio.sleep",
                 new=AsyncMock(side_effect=asyncio.CancelledError),
             ),
         ):

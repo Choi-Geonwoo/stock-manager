@@ -1,0 +1,13 @@
+**
+!requirements.txt
+!main.py
+!database.py
+!middlewares.py
+!schemas.py
+!db_init/
+!db_init/**/*.py
+!domains/
+!domains/**/
+!domains/**/*.py
+!utils/
+!utils/**/*.py

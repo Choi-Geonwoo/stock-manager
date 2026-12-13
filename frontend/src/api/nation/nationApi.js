@@ -3,20 +3,22 @@
  */
 
 import axiosInstance from "../axiosInstance";
+import { sharedGet } from "../sharedGet";
 
 const PATH = "/nation";
 
 export const nationService = {
+    updateNation: (id, data) =>
+        axiosInstance.put(`${PATH}/${encodeURIComponent(id)}`, data),
+
 
     /** 국가 목록을 조회한다. */
     getNations: () =>
-        axiosInstance.get(PATH),
+        sharedGet(PATH),
 
     /** 검색 조건으로 국가 목록을 조회한다. @param {object} params 국가 검색 조건 */
     searchNations: (params = {}) =>
-        axiosInstance.get(PATH, {
-            params,
-        }),
+        sharedGet(PATH, params),
 
     /** 국가 정보를 등록한다. @param {object} data 등록할 국가 정보 */
     createNation: (data) =>

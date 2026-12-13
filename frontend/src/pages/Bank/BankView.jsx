@@ -53,7 +53,7 @@ export default function BankView({
       <h2>은행·증권 관리</h2>
 
       <div className="m3-card search-section">
-        <h3>은행·증권 검색</h3>
+        <h3>검색 조건</h3>
 
         <div className="form-row">
           <CommonSelect
@@ -127,13 +127,17 @@ export default function BankView({
           headers={headers}
           rows={banks}
           rowKey="bninfr_no"
+          onEdit={({ bninfr_no, bncd, bnnm, useyn }) => {
+            setForm({ bninfr_no, bncd, bnnm, useyn });
+            setRegistrationOpen(true);
+          }}
           onDelete={remove}
         />
       </div>
 
       <CommonModal
         open={registrationOpen}
-        title="은행·증권 등록"
+        title={form.bninfr_no ? "은행·증권 수정" : "은행·증권 등록"}
         className="registration-modal"
         onClose={closeRegistration}
       >
@@ -157,11 +161,13 @@ export default function BankView({
             <CommonInput
               label="은행코드"
               value={form.bncd}
+              readOnly={Boolean(form.bninfr_no)}
               onChange={(e) => setForm({ ...form, bncd: e.target.value })}
             />
           </div>
           <div className="form-actions">
             <CrudButtons
+              saveLabel={form.bninfr_no ? "수정" : "등록"}
               onSave={submitRegistration}
               onReset={closeRegistration}
               canSearch={false}

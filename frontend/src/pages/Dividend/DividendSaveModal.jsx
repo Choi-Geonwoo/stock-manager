@@ -31,7 +31,7 @@ export default function DividendSaveModal({
     } = useImageUpload({ setFile, setPreview, open });
 
     return (
-        <CommonModal open={open} title="배당 등록" onClose={onClose}>
+        <CommonModal className="registration-modal" open={open} title="배당 등록" onClose={onClose}>
             <div className="register-section register-modal-form">
                 <div className="register-modal-fields">
             <CommonInput
@@ -138,10 +138,11 @@ export default function DividendSaveModal({
             <div className="form-actions">
                 <button
                     onClick={save}
-                    className="btn btn-gray"
+                    className="btn btn-register"
                 >
-                    저장
+                    등록
                 </button>
+                <button type="button" className="btn btn-reset" onClick={onClose}>취소</button>
             </div>
             </div>
         </CommonModal>

@@ -5,7 +5,7 @@
 import { createElement, useEffect, useMemo, useState, useCallback } from "react";
 import { stockService } from "../../api/stock/stockApi";
 import { nationService } from "../../api/nation/nationApi";
-import { formatCurrency } from "../../utils/comUtils";
+import { formatCurrency, formatRecordedAt } from "../../utils/comUtils";
 
 const PAGE_SIZE = 10;
 
@@ -303,7 +303,12 @@ export function useStock() {
         render: (value, row) =>
           value === null || value === undefined
             ? "미조회"
-            : formatCurrency(value, row.ntnnm || row.ntncd || row.currency),
+            : formatCurrency(value, row.currency || row.ntnnm || row.ntncd),
+      },
+      {
+        key: "price_fetched_at",
+        label: "시세 수집 시각",
+        render: formatRecordedAt,
       },
       {
         key: "change",
@@ -319,7 +324,7 @@ export function useStock() {
             return createElement(
               "span",
               { style: { color: "#d32f2f" } },
-              `▲ ${formatCurrency(change, row.ntnnm || row.ntncd || row.currency)}`
+              `▲ ${formatCurrency(change, row.currency || row.ntnnm || row.ntncd)}`
             );
           }
 
@@ -327,11 +332,11 @@ export function useStock() {
             return createElement(
               "span",
               { style: { color: "#1976d2" } },
-              `▼ ${formatCurrency(Math.abs(change), row.ntnnm || row.ntncd || row.currency)}`
+              `▼ ${formatCurrency(Math.abs(change), row.currency || row.ntnnm || row.ntncd)}`
             );
           }
 
-          return formatCurrency(0, row.ntnnm || row.ntncd || row.currency);
+          return formatCurrency(0, row.currency || row.ntnnm || row.ntncd);
         },
       },
       {

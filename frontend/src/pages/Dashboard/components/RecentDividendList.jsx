@@ -1,23 +1,27 @@
-/**
- * 최근 배당 내역 목록을 제공한다.
- */
-
 import { formatCurrency, formatDate } from "../../../utils/comUtils";
 
-/** 대시보드 화면에 필요한 UI 또는 상태 기능을 제공한다. */
 export default function RecentDividendList({ rows }) {
-  if (rows.length === 0) {
-    return <div>배당 데이터 없음</div>;
-  }
+  const recent = [...rows]
+    .sort((a, b) => formatDate(b.dlngymd).localeCompare(formatDate(a.dlngymd)))
+    .slice(0, 5);
 
-  return rows
-    .slice(-5)
-    .reverse()
-    .map((row) => (
-      <div key={row.alctndlngdsctn_no} className="recent-row">
-        <div>{formatDate(row.dlngymd)}</div>
-        <div>{row.stcktea}</div>
-        <div>{formatCurrency(row.dvdnd, row.ntnnm || row.ntncd || row.currency)}</div>
-      </div>
-    ));
+  if (!recent.length) return <p>등록된 배당 내역이 없습니다.</p>;
+
+  return (
+    <>
+      <p>최근 {recent.length}건 · 거래일 기준</p>
+      <ol className="dashboard-list">
+        {recent.map(row => (
+          <li key={row.alctndlngdsctn_no}>
+            <time dateTime={formatDate(row.dlngymd)}>{formatDate(row.dlngymd)}</time>
+            <div className="payment-name">
+              <span title={row.stcknm}>{row.stcknm || row.stcktea}</span>
+              <small>{row.bnnm}</small>
+            </div>
+            <strong>{formatCurrency(row.dlngamt, row.ntnnm || row.ntncd || row.currency)}</strong>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
 }

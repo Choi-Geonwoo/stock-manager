@@ -1,23 +1,17 @@
 import axiosInstance from "../axiosInstance";
+import { sharedGet, sharedPageGet } from "../sharedGet";
 
 const PATH = "/item-categories";
 
 export const itemCategoryApi = {
 
     // 항목/상품 카테고리 목록 조회
-    getItemCategories: (page = 1, size = 10, filters = {}) => {
-        const params = new URLSearchParams();
-        params.append("page", page);
-        params.append("size", size);
-        Object.entries(filters).forEach(([key, value]) => {
-            if (value !== undefined && value !== "") params.append(key, value);
-        });
-        return axiosInstance.get(`${PATH}?${params.toString()}`);
-    },
+    getItemCategories: (page = 1, size = 10, filters = {}) =>
+        sharedPageGet(PATH, page, size, filters),
 
     // 단일 항목/상품 카테고리 조회
     getItemCategory: (itemCategoryNo) =>
-        axiosInstance.get(`${PATH}/${itemCategoryNo}`),
+        sharedGet(`${PATH}/${itemCategoryNo}`),
 
     // 항목/상품 카테고리 등록
     createItemCategory: (data) =>

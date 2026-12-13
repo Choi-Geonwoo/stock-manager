@@ -53,7 +53,7 @@ export default function NationView({
       <h2>국가 관리</h2>
 
       <div className="m3-card search-section">
-        <h3>국가 검색</h3>
+        <h3>검색 조건</h3>
 
         <div className="form-row">
           <CommonSelect label="사용여부" value={searchUseyn} onChange={(e) => setSearchUseyn(e.target.value)} options={[{ value: "Y", label: "사용" }, { value: "N", label: "미사용" }]} />
@@ -63,14 +63,14 @@ export default function NationView({
 
         <div className="form-actions">
             <button
-              className="btn btn-primary"
+              className="btn btn-search"
               onClick={search}
             >
               검색
             </button>
 
             <button
-              className="btn btn-gray"
+              className="btn btn-reset"
               onClick={resetSearch}
             >
               초기화
@@ -90,13 +90,17 @@ export default function NationView({
           headers={headers}
           rows={nations}
           rowKey="ntninfo_no"
+          onEdit={({ ntninfo_no, ntncd, ntnnm, useyn }) => {
+            setForm({ ntninfo_no, ntncd, ntnnm, useyn });
+            setRegistrationOpen(true);
+          }}
           onDelete={remove}
         />
       </div>
 
       <CommonModal
         open={registrationOpen}
-        title="국가 등록"
+        title={form.ntninfo_no ? "국가 수정" : "국가 등록"}
         className="registration-modal"
         onClose={closeRegistration}
       >
@@ -116,6 +120,7 @@ export default function NationView({
               label="국가코드"
               placeholder="국가코드"
               value={form.ntncd}
+              readOnly={Boolean(form.ntninfo_no)}
               onChange={(e) => setForm({ ...form, ntncd: e.target.value })}
             />
             <CommonInput
@@ -127,6 +132,7 @@ export default function NationView({
           </div>
           <div className="form-actions">
             <CrudButtons
+              saveLabel={form.ntninfo_no ? "수정" : "등록"}
               onSave={submitRegistration}
               onReset={closeRegistration}
               canSearch={false}

@@ -12,7 +12,7 @@
 
 .dart-financials-header h2 {
   margin: 0;
-  color: #101828;
+  color: var(--text-primary);
   font-size: clamp(24px, 2.2vw, 30px);
   font-weight: 720;
   letter-spacing: -0.035em;
@@ -30,10 +30,10 @@
 .dart-financials-section-heading > span {
   flex: 0 0 auto;
   padding: 6px 10px;
-  border: 1px solid #dfe5ff;
+  border: 1px solid var(--brand-soft);
   border-radius: 999px;
-  background: #f3f5ff;
-  color: #4055c5;
+  background: var(--brand-soft);
+  color: var(--accent);
   font-size: 12px;
   font-weight: 650;
 }
@@ -60,10 +60,10 @@
 .dart-financials-error {
   margin: 0;
   padding: 12px 16px;
-  border: 1px solid #f4c7cb;
-  border-radius: 12px;
-  background: #fff5f5;
-  color: #a52e3b;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .dart-financials-summary {
@@ -94,7 +94,7 @@
 
 .dart-financials-section-heading h3 {
   margin: 0;
-  color: #263248;
+  color: var(--text-primary);
   font-size: 16px;
   font-weight: 650;
 }

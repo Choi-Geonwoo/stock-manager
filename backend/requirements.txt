@@ -1,0 +1,7 @@
+fastapi
+openpyxl
+pandas
+psycopg2-binary
+python-multipart
+tzdata
+uvicorn

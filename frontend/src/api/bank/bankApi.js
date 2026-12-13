@@ -3,13 +3,17 @@
  */
 
 import axiosInstance from "../axiosInstance";
+import { sharedGet } from "../sharedGet";
 
 const PATH = "/bank";
 
 export const bankService = {
+  updateBank: (id, data) =>
+      axiosInstance.put(`${PATH}/${encodeURIComponent(id)}`, data),
+
   /** 은행·증권 데이터를 조회하거나 불러온다. */
   getBanks: () => 
-    axiosInstance.get(PATH),
+    sharedGet(PATH),
 
   /** 입력값을 확인하고 은행·증권 데이터를 등록한다. */
   createBank: (data) => 

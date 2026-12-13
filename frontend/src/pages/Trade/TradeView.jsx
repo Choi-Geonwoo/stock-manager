@@ -2,6 +2,7 @@
  * Trade 화면의 사용자 인터페이스를 렌더링한다.
  */
 
+import TradeBatchModal from "./TradeBatchModal";
 import { useState } from "react";
 import {
   CrudButtons,
@@ -139,7 +140,7 @@ export default function TradeView({
       <h2>거래 내역</h2>
 
       <div className="m3-card search-section">
-        <h3>거래 내역 검색</h3>
+        <h3>검색 조건</h3>
 
         <div className="form-row">
           <CommonInput
@@ -252,17 +253,16 @@ export default function TradeView({
 
         <div
           className="form-actions"
-          style={{ marginTop: "20px" }}
         >
           <button
-            className="btn btn-primary"
+            className="btn btn-search"
             onClick={handleSearch}
           >
             검색
           </button>
 
           <button
-            className="btn btn-gray"
+            className="btn btn-reset"
             onClick={handleSearchAll}
           >
             초기화
@@ -311,9 +311,21 @@ export default function TradeView({
         />
       </div>
 
+      {registrationOpen && !editingId && (
+        <TradeBatchModal
+          banks={banks}
+          stocks={stocks}
+          initialRow={form}
+          onClose={closeRegistration}
+          onSaved={() => {
+            closeRegistration();
+            loadTrades(1, searchForm);
+          }}
+        />
+      )}
       <CommonModal
-        open={registrationOpen}
-        title={editingId ? "거래 내역 수정" : "거래 내역 등록"}
+        open={registrationOpen && Boolean(editingId)}
+        title="거래 내역 수정"
         className="registration-modal"
         onClose={closeRegistration}
       >
@@ -384,7 +396,7 @@ export default function TradeView({
             <CrudButtons
               onSave={submitRegistration}
               onReset={closeRegistration}
-              saveLabel={editingId ? "수정" : "등록"}
+              saveLabel="수정"
               canSearch={false}
               resetLabel="취소"
             />

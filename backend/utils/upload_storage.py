@@ -11,7 +11,10 @@ def get_upload_directory() -> Path:
         return Path(configured_directory).expanduser()
 
     if os.name == "nt":
-        return Path(r"C:\Temp\uploads")
+        legacy_directory = Path(r"E:\Temp\uploads")
+        if legacy_directory.is_dir():
+            return legacy_directory
+        return Path(__file__).resolve().parents[1] / "uploads"
 
     if os.getenv("WSL_DISTRO_NAME") and Path("/mnt/c").is_dir():
         return Path("/mnt/c/Temp/uploads")

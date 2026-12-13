@@ -61,7 +61,7 @@ export default function DividendView(props) {
 
     
                 <div className="m3-card search-section">
-                    <h3>배당 검색</h3>
+                    <h3>검색 조건</h3>
                     <div className="form-row">
                         <CommonSelect
                             label="년도"
@@ -101,14 +101,14 @@ export default function DividendView(props) {
                     </div>
     
                     <div className="form-actions">
-                        <button className="btn btn-primary" onClick={search}>검색</button>
-                        <button className="btn btn-gray" onClick={async () => {
+                        <button className="btn btn-search" onClick={search}>검색</button>
+                        <button className="btn btn-reset" onClick={async () => {
                             setSearchYear("");
                             setSearchMonth("");
                             setSearchBank("");
                             setSearchStock("");
                             await loadDividends();
-                        }}>전체</button>
+                        }}>초기화</button>
                     </div>
                 </div>
     

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
     BrowserRouter,
     Routes,
@@ -7,18 +8,18 @@ import {
 
 import MenuBar from "./components/MenuBar";
 
-import DashboardPage from "./pages/Dashboard/DashboardPage";
-import BankPage from "./pages/Bank/BankPage";
-import NationPage from "./pages/Nation/NationPage";
-import StockPage from "./pages/Stock/StockPage";
-import StockPricePage from "./pages/StockPrice/StockPricePage";
-import TradePage from "./pages/Trade/TradePage";
-import DividendPage from "./pages/Dividend/DividendPage";
-import DartFinancialsPage from "./pages/DartFinancials/DartFinancialsPage";
-import CalendarPage from "./pages/Calendar/CalendarPage";
-import BalancePage from "./pages/Balance/BalancePage";
-import ItemCategoryPage from "./pages/ItemCategory/ItemCategoryPage";
-import UserInstitutionInputPage from "./pages/UserInstitutionInput/UserInstitutionInputPage";
+const DashboardPage = lazy(() => import("./pages/Dashboard/DashboardPage"));
+const BankPage = lazy(() => import("./pages/Bank/BankPage"));
+const NationPage = lazy(() => import("./pages/Nation/NationPage"));
+const StockPage = lazy(() => import("./pages/Stock/StockPage"));
+const StockPricePage = lazy(() => import("./pages/StockPrice/StockPricePage"));
+const TradePage = lazy(() => import("./pages/Trade/TradePage"));
+const DividendPage = lazy(() => import("./pages/Dividend/DividendPage"));
+const DartFinancialsPage = lazy(() => import("./pages/DartFinancials/DartFinancialsPage"));
+const CalendarPage = lazy(() => import("./pages/Calendar/CalendarPage"));
+const BalancePage = lazy(() => import("./features/portfolio/balance/BalancePage"));
+const ItemCategoryPage = lazy(() => import("./pages/ItemCategory/ItemCategoryPage"));
+const UserInstitutionInputPage = lazy(() => import("./features/portfolio/asset-input/UserInstitutionInputPage"));
 
 
 /** 페이지 라우팅과 공통 애플리케이션 레이아웃을 렌더링한다. */
@@ -29,10 +30,12 @@ export default function App() {
 
             <div className="app-layout">
 
+                <a className="skip" href="#content">본문으로 이동</a>
                 <MenuBar />
 
-                <main className="app-content">
+                <main id="content" tabIndex={-1} className="app-content">
 
+                    <Suspense fallback={<p role="status">화면을 불러오는 중입니다.</p>}>
                     <Routes>
                         <Route
                             path="/"
@@ -94,10 +97,11 @@ export default function App() {
                         />
 
                         <Route
-                            path="/asset-input"
+                            path="/asset-input/:year?/:period?"
                             element={<UserInstitutionInputPage />}
                         />
                     </Routes>
+                    </Suspense>
 
                 </main>
 
@@ -106,4 +110,3 @@ export default function App() {
         </BrowserRouter>
     );
 }
-

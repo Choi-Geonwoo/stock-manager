@@ -9,24 +9,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 
-from database import load_env_file
 from middlewares import LoggingMiddleware
-from routers.balance import router as balance_router
-from routers.bank import router as bank_router
-from routers.calendar import router as calendar_router
-from routers.dart_financials import router as dart_financials_router
-from routers.dividend import router as dividend_router
-from routers.nation import router as nation_router
-from routers.stock import router as stock_router
-from routers.stock_price import router as stock_price_router
-from routers.trade import router as trade_router
-from routers.item_category import router as item_category_router
-from routers.user_institution_input import router as user_institution_input_router
-from services.stock_price_service import initialize_stock_price_schedule
-from utils.stock_price_scheduler import run_stock_price_scheduler
+from domains.portfolio.balance import router as balance_router
+from domains.bank.bank import router as bank_router
+from domains.calendar.calendar import router as calendar_router
+from domains.market.dart_financials import router as dart_financials_router
+from domains.dividend.dividend import router as dividend_router
+from domains.nation.nation import router as nation_router
+from domains.market.stock import router as stock_router
+from domains.market.stock_price import router as stock_price_router
+from domains.trade.trade import router as trade_router
+from domains.item_category.item_category import router as item_category_router
+from domains.portfolio.user_institution_input import router as user_institution_input_router
+from domains.market.stock_price_service import initialize_stock_price_schedule
+from domains.market.stock_price_scheduler import run_stock_price_scheduler
 from utils.upload_storage import UPLOAD_DIRECTORY
-
-load_env_file()
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -80,7 +77,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 저장된 첨부 파일을 브라우저에서 미리보기 위해 정적 경로로 노출한다.
+# UPLOAD_DIR에 설정된 파일 저장 경로를 /uploads URL로 정적 노출한다.
 UPLOAD_DIRECTORY.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIRECTORY), name="uploads")
 

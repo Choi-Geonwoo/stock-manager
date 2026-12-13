@@ -39,7 +39,7 @@ export const loadBanks = async (setBanks) => {
 /** 배당 데이터를 조회하거나 불러온다. */
 export const loadStocks = async (setStocks) => {
   try {
-    const res = await stockService.getStocks(1, 9999);
+    const res = await stockService.getStockOptions();
     setStocks(normalizeRows(res?.data));
   } catch (err) {
     console.error(err);

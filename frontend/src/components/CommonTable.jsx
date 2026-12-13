@@ -52,6 +52,14 @@ export default function CommonTable({
                             return (
                                 <tr
                                     key={`${currentKey}_${idx}`}
+                                    tabIndex={onRowClick ? 0 : undefined}
+                                    onKeyDown={(event) => {
+                                        if (onRowClick && event.target === event.currentTarget &&
+                                            (event.key === "Enter" || event.key === " ")) {
+                                            event.preventDefault();
+                                            onRowClick(row);
+                                        }
+                                    }}
                                     onClick={() => onRowClick?.(row)}
                                     style={{ cursor: onRowClick ? "pointer" : "default" }}
                                 >

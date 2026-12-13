@@ -62,12 +62,19 @@ export function useNation() {
     }
 
     try {
-      const res = await nationService.createNation(form);
+      const { ntninfo_no, ...data } = form;
+      const res = ntninfo_no
+        ? await nationService.updateNation(ntninfo_no, data)
+        : await nationService.createNation(data);
+      if (res.data?.result !== "success") {
+        alert(res.data?.message || "저장에 실패했습니다.");
+        return false;
+      }
 
       alert(res.data?.message || "저장되었습니다.");
 
       resetForm();
-      loadNations();
+      await search();
       return true;
     } catch (err) {
       console.error("저장 실패:", err);

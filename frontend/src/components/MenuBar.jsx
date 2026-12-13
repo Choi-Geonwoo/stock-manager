@@ -1,4 +1,5 @@
-import { useState } from "react";
+import ThemePicker from "./ThemePicker";
+import { useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
   ArrowLeftRight,
@@ -50,19 +51,23 @@ const menuGroups = [
 ];
 
 export default function MenuBar() {
+  const toggle = useRef(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <aside className={`menu${mobileOpen ? " mobile-open" : ""}`}>
+    <aside onKeyDown={(event) => {
+      if (event.key === "Escape" && mobileOpen) {
+        setMobileOpen(false);
+        toggle.current.focus();
+      }
+    }} className={`menu${mobileOpen ? " mobile-open" : ""}`}>
       <div className="menu-brand">
         <span className="menu-brand-mark" aria-hidden="true">
           <ChartNoAxesCombined size={21} strokeWidth={2.2} />
         </span>
-        <div>
-          <h1>Stock Manager</h1>
-          <p>MY PORTFOLIO</p>
-        </div>
+        <strong>Stock Manager</strong>
         <button
+          ref={toggle}
           className="menu-toggle"
           type="button"
           aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
@@ -97,7 +102,6 @@ export default function MenuBar() {
                     >
                       <Icon className="menu-item-icon" aria-hidden="true" />
                       <span>{item.label}</span>
-                      <span className="menu-item-indicator" aria-hidden="true" />
                     </NavLink>
                   </li>
                 );
@@ -107,16 +111,7 @@ export default function MenuBar() {
         ))}
       </nav>
 
-      <div className="menu-footer">
-        <span className="menu-footer-mark" aria-hidden="true">
-          <ChartNoAxesCombined size={15} />
-        </span>
-        <div>
-          <p>STOCK MANAGER</p>
-          <span>Portfolio workspace</span>
-        </div>
-      </div>
+      <ThemePicker />
     </aside>
   );
 }
-

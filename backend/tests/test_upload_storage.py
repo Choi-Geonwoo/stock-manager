@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from services import dividend_service
+from domains.dividend import dividend_service
 from utils.upload_storage import get_upload_directory
 
 
@@ -55,7 +55,10 @@ class UploadStorageTests(unittest.TestCase):
 
     def test_wsl_defaults_to_windows_upload_directory(self):
         with patch.dict(os.environ, {"WSL_DISTRO_NAME": "Ubuntu"}, clear=True):
-            with patch("utils.upload_storage.Path.is_dir", return_value=True):
+            with (
+                patch("utils.upload_storage.os.name", "posix"),
+                patch("utils.upload_storage.Path.is_dir", return_value=True),
+            ):
                 self.assertEqual(
                     get_upload_directory(),
                     Path("/mnt/c/Temp/uploads"),

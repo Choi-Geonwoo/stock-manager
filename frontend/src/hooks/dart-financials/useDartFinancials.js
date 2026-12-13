@@ -24,7 +24,7 @@ export function useDartFinancials() {
 
     const loadStocks = async () => {
       try {
-        const response = await stockService.getStocks(1, 9999, "", "", "", "", "Y");
+        const response = await stockService.getStockOptions("Y");
         const domesticStocks = (response.data?.data || []).filter((stock) =>
           /^\d{6}(?:\.(?:KS|KQ))?$/i.test(String(stock.stcktea || "").trim()),
         );

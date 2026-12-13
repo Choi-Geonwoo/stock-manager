@@ -110,7 +110,7 @@ export default function StockView({
       <h2>주식 관리</h2>
 
       <div className="m3-card search-section">
-        <h3>주식 검색</h3>
+        <h3>검색 조건</h3>
 
         <div className="form-row">
           <div style={{ flex: 1 }}>

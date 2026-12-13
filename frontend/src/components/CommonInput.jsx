@@ -3,6 +3,7 @@
  */
 
 import { useState } from "react";
+import DateInput from "./DateInput";
 
 /**
  * 공통 입력 필드를 렌더링하고 변경 이벤트를 상위 컴포넌트에 전달한다.
@@ -13,8 +14,11 @@ export default function CommonInput({
   type = "text",
   placeholder,
   value,
+  readOnly = false,
+  onKeyDown,
   onChange
 }) {
+  const Input = type === "date" ? DateInput : "input";
   const [error, setError] = useState("");
   const inputPlaceholder = type === "text"
     ? placeholder || label || "입력"
@@ -37,7 +41,7 @@ export default function CommonInput({
 
     const inputValue = e.target.value;
     if (inputValue.length < 1) {
-      setError("1글자 이상 입력해주세요.");
+      setError(type === "date" ? "" : "1글자 이상 입력해주세요.");
     } else {
       setError("");
     }
@@ -50,11 +54,13 @@ export default function CommonInput({
       {label && <label className="form-label">{label}</label>}
 
       <div className="input-block">
-        <input
+        <Input
           className="input"
           type={type}
           placeholder={inputPlaceholder}
           value={type === "file" ? undefined : value}
+          readOnly={readOnly}
+          onKeyDown={onKeyDown}
           onChange={handleChange}
         />
 

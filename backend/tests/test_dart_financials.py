@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from fastapi import HTTPException
 
-from services import dart_financials_service as dart_financials
+from domains.market import dart_financials_service as dart_financials
 
 
 class FakeResponse:
@@ -76,7 +76,7 @@ class DartFinancialsTests(unittest.TestCase):
 
         with (
             patch.dict(os.environ, {"API_KEY_OPEN_DART": "test-key"}),
-            patch("services.dart_financials_service.urlopen", side_effect=fake_urlopen),
+            patch("domains.market.dart_financials_service.urlopen", side_effect=fake_urlopen),
         ):
             result = dart_financials.fetch_dart_financials("005930.KS", 2025, "11011")
 
@@ -92,7 +92,7 @@ class DartFinancialsTests(unittest.TestCase):
     def test_missing_api_key_returns_configuration_error(self):
         with (
             patch.dict(os.environ, {"API_KEY_OPEN_DART": ""}),
-            patch("services.dart_financials_service.urlopen") as urlopen_mock,
+            patch("domains.market.dart_financials_service.urlopen") as urlopen_mock,
         ):
             with self.assertRaises(HTTPException) as raised:
                 dart_financials.fetch_dart_financials("005930", 2025, "11011")
@@ -103,7 +103,7 @@ class DartFinancialsTests(unittest.TestCase):
     def test_non_korean_ticker_is_rejected_before_external_request(self):
         with (
             patch.dict(os.environ, {"API_KEY_OPEN_DART": "test-key"}),
-            patch("services.dart_financials_service.urlopen") as urlopen_mock,
+            patch("domains.market.dart_financials_service.urlopen") as urlopen_mock,
         ):
             with self.assertRaises(HTTPException) as raised:
                 dart_financials.fetch_dart_financials("AAPL", 2025, "11011")
@@ -113,7 +113,7 @@ class DartFinancialsTests(unittest.TestCase):
 
     def test_no_data_response_returns_an_empty_list(self):
         with patch(
-            "services.dart_financials_service._read_url",
+            "domains.market.dart_financials_service._read_url",
             return_value=json.dumps(
                 {"status": "013", "message": "조회된 데이타가 없습니다."}
             ).encode("utf-8"),

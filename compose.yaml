@@ -1,0 +1,58 @@
+x-backend: &backend
+  image: stock-manager-backend:local
+  build: ./backend
+  environment:
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_NAME: stock_manager
+    DB_USER: stock_manager
+    DB_PASSWORD: ${DOCKER_DB_PASSWORD:-stock-manager-local}
+    UPLOAD_DIR: /data/uploads
+    API_KEY_OPEN_DART: ${API_KEY_OPEN_DART:-}
+
+services:
+  db:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: stock_manager
+      POSTGRES_USER: stock_manager
+      POSTGRES_PASSWORD: ${DOCKER_DB_PASSWORD:-stock-manager-local}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "stock_manager", "-d", "stock_manager"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  db-init:
+    <<: *backend
+    command: ["python", "-m", "db_init.create_tables"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/openapi.json', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${DOCKER_WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  uploads:

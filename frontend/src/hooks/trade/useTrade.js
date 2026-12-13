@@ -113,10 +113,7 @@ export function useTrade() {
   const loadStocks = async () => {
     try {
       const res =
-        await stockService.getStocks(
-          1,
-          9999
-        );
+        await stockService.getStockOptions();
 
       if (
         res.data &&
@@ -338,8 +335,8 @@ export function useTrade() {
   // ===============================
   /** 거래 기능의 validate form 동작을 처리한다. */
   const validateForm = () => {
-    if (!form.dlngymd) {
-      alert("거래일을 입력해주세요.");
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(form.dlngymd)) {
+      alert("연도 4자리를 포함한 올바른 거래일을 입력하세요.");
       return false;
     }
 

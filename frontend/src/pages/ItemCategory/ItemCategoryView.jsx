@@ -8,6 +8,7 @@ import {
   CommonInput,
   CommonSelect,
   CommonTable,
+  CommonPagination,
   CommonModal,
 } from "../../components";
 
@@ -27,7 +28,7 @@ export default function ItemCategoryView({
   page,
   setPage,
   totalCount,
-  totalPages,
+  size,
   form,
   setForm,
   editingId,
@@ -65,7 +66,7 @@ export default function ItemCategoryView({
       <h2>항목·상품 관리</h2>
 
       <div className="m3-card search-section">
-        <h3>항목/상품 검색</h3>
+        <h3>검색 조건</h3>
 
         <div className="form-row">           
           <CommonInput
@@ -93,14 +94,14 @@ export default function ItemCategoryView({
 
         <div className="form-actions">            
           <button
-              className="btn btn-primary"
+              className="btn btn-search"
               onClick={search}
             >
               검색
             </button>
 
             <button
-              className="btn btn-gray"
+              className="btn btn-reset"
               onClick={resetSearch}
             >
               초기화
@@ -115,27 +116,6 @@ export default function ItemCategoryView({
             <button type="button" className="btn btn-primary" onClick={openRegistration}>
               등록
             </button>
-            {totalPages > 1 && (
-              <div className="pagination">
-                <button
-                className="btn btn-sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page <= 1}
-              >
-                이전
-              </button>
-              <span style={{ padding: "0 10px" }}>
-                {page} / {totalPages}
-              </span>
-                <button
-                className="btn btn-sm"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page >= totalPages}
-              >
-                다음
-              </button>
-              </div>
-            )}
           </div>
         </div>
 
@@ -147,6 +127,7 @@ export default function ItemCategoryView({
           onDelete={remove}
           loading={loading}
         />
+        <CommonPagination page={page} total={totalCount} pageSize={size} onChange={setPage} />
       </div>
 
       <CommonModal

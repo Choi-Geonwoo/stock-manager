@@ -181,6 +181,10 @@ export function useDividend() {
   // ===============================
   /** 입력값을 확인하고 배당 데이터를 등록한다. */
   const save = async () => {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(form?.dlngymd)) {
+      alert("연도 4자리를 포함한 올바른 일자를 입력하세요.");
+      return;
+    }
     try {
       const res = await saveDividend({
         form,
@@ -206,6 +210,10 @@ export function useDividend() {
   // ===============================
   /** 선택한 배당 데이터를 수정한다. */
   const update = async () => {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(detail?.dlngymd)) {
+      alert("연도 4자리를 포함한 올바른 일자를 입력하세요.");
+      return;
+    }
     try {
       const res = await updateDividend({
         detail,

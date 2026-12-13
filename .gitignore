@@ -1,5 +1,6 @@
 # Global project files
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .DS_Store
 *.log
 .telegram/
@@ -21,6 +22,7 @@ frontend/.vite/
 # Local environment files
 .env
 .env.*
+!/.env.example
 
 # Local-only notes
 기본설정.md

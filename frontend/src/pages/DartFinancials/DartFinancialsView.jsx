@@ -66,7 +66,7 @@ export default function DartFinancialsView({
       </header>
 
       <section className="m3-card search-section">
-        <h3>조회 조건</h3>
+        <h3>검색 조건</h3>
         <div className="form-row">
           <CommonSelect
             label="국내 종목"
@@ -93,11 +93,11 @@ export default function DartFinancialsView({
         <div className="form-actions">
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-search"
             onClick={search}
             disabled={loading || loadingStocks || !selectedStock}
           >
-            {loading ? "조회 중..." : "OpenDART 조회"}
+            {loading ? "조회 중..." : "검색"}
           </button>
         </div>
         {loadingStocks && <p className="dart-financials-hint">국내 종목 목록을 불러오는 중입니다.</p>}

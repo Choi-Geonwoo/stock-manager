@@ -3,6 +3,7 @@
  */
 
 import axiosInstance from "../axiosInstance";
+import { sharedGet } from "../sharedGet";
 
 const PATH = "/stock";
 
@@ -18,17 +19,11 @@ export const stockService = {
         stcknm = "",
         useyn = ""
     ) =>
-        axiosInstance.get(PATH, {
-            params: {
-                page,
-                size,
-                ntncd,
-                stcktea,
-                alctn,
-                stcknm,
-                useyn,
-            },
-        }),
+        sharedGet(PATH, { page, size, ntncd, stcktea, alctn, stcknm, useyn }),
+
+    /** 화면의 종목 선택 목록을 같은 조회 조건으로 가져온다. */
+    getStockOptions: (useyn = "") =>
+        stockService.getStocks(1, 9999, "", "", "", "", useyn),
 
     /** 입력값을 확인하고 주식 데이터를 등록한다. */
     createStock: (data) =>

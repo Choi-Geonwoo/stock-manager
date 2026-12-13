@@ -3,6 +3,7 @@
  */
 
 import { useState, useEffect } from "react";
+import axiosInstance from "../../api/axiosInstance";
 import {
   CommonInput,
   CommonSelect,
@@ -63,6 +64,13 @@ export default function DividendDetailModal({
     // 방어 코드
     if (!open || !localDetail) return null;
 
+    const paymentDate = String(localDetail.dlngymd).replace(/\D/g, "");
+    const savedImageUrl = localDetail.filenm
+        ? axiosInstance.getUri({
+            url: `/uploads/${paymentDate.slice(0, 4)}/${paymentDate.slice(4, 6)}/${encodeURIComponent(localDetail.filenm)}`,
+        })
+        : "/images.png";
+
     // 💡 내부 값 변경 핸들러 (부모 changeDetail 함수가 고장 났을 때를 대비한 2중 안전장치)
     /** 배당 화면의 사용자 동작을 처리한다. */
     const handleLocalChange = (key, value) => {
@@ -77,7 +85,7 @@ export default function DividendDetailModal({
     };
 
     return (
-        <CommonModal open={open} title="배당 수정" onClose={onClose}>
+        <CommonModal className="registration-modal" open={open} title="배당 수정" onClose={onClose}>
             <div className="register-section register-modal-form">
             <p className="detail-no-text" style={{ fontWeight: 'bold', marginBottom: '15px' , display: 'none' }} >
                 거래번호 : {localDetail.alctndlngdsctn_no}
@@ -91,7 +99,6 @@ export default function DividendDetailModal({
                 value={localDetail.dlngymd}
                 onChange={(e) => handleLocalChange("dlngymd", e.target.value)}
             />
-            <br />
 
             {/* ⭕ 은행/증권 선택 */}
             <CommonSelect
@@ -113,7 +120,6 @@ export default function DividendDetailModal({
                 })}
                 showPlaceholder={true}
             />
-            <br />
 
             {/* ⭕ 주식 티커 선택 */}
             <CommonSelect
@@ -140,7 +146,6 @@ export default function DividendDetailModal({
                 })}
                 showPlaceholder={true}
             />
-            <br />
 
             {/* ⭕ 배당금 */}
             <CommonInput
@@ -148,7 +153,6 @@ export default function DividendDetailModal({
                 value={formatCurrency(localDetail.dvdnd, localDetail.ntnnm || localDetail.ntncd || localDetail.currency)}
                 onChange={(e) => handleLocalChange("dvdnd", e.target.value)}
             />
-            <br />
 
             {/* ⭕ 거래금액 */}
             <CommonInput
@@ -156,7 +160,6 @@ export default function DividendDetailModal({
                 value={formatCurrency(localDetail.dlngamt, localDetail.ntnnm || localDetail.ntncd || localDetail.currency)}
                 onChange={(e) => handleLocalChange("dlngamt", e.target.value)}
             />
-            <br />
 
             <div className="file-upload-wrapper">
                 <label className="form-label">파일</label>
@@ -183,13 +186,7 @@ export default function DividendDetailModal({
 
             <div className="image-preview-wrapper dividend-image-preview">
                     <img
-                        src={
-                            preview
-                                ? preview
-                                : localDetail.filenm
-                                    ? `http://127.0.0.1:8000/uploads/${String(localDetail.dlngymd).replace(/[^0-9]/g, "").slice(0, 4)}/${String(localDetail.dlngymd).replace(/[^0-9]/g, "").slice(4, 6)}/${localDetail.filenm}`
-                                    : "/images.png"
-                        }
+                        src={preview || savedImageUrl}
                         alt="배당 이미지 미리보기"
                         onError={(event) => {
                             event.currentTarget.onerror = null;
@@ -198,13 +195,12 @@ export default function DividendDetailModal({
                     />
             </div>
 
-            <div className="form-actions" style={{ display: 'flex', gap: '10px' }}>
+            <div className="form-actions">
                 <button 
                     onClick={() => {
                         if (typeof update === "function") update();
                     }} 
                     className="btn btn-primary" 
-                    style={{ flex: 1 }}
                 >
                     수정
                 </button>
@@ -213,10 +209,10 @@ export default function DividendDetailModal({
                         if (typeof remove === "function") remove(localDetail.alctndlngdsctn_no);
                     }} 
                     className="btn btn-danger" 
-                    style={{ flex: 1 }}
                 >
                     삭제
                 </button>
+                <button type="button" className="btn btn-reset" onClick={onClose}>취소</button>
             </div>
             </div>
         </CommonModal>

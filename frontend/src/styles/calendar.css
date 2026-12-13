@@ -19,15 +19,15 @@
 .calendar-side {
     min-width: 0;
     padding: 20px;
-    border: 1px solid #e5eaf2;
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 3px 12px rgb(16 24 40 / 4%);
+    border: 1px solid var(--brand-soft);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: none;
 }
 
 .calendar-side h3 {
     margin: 0 0 14px;
-    color: #263248;
+    color: var(--text-primary);
     font-size: 15px;
     font-weight: 650;
 }
@@ -42,7 +42,7 @@
 .calendar-nav h3 {
     min-width: 140px;
     margin: 0;
-    color: #172033;
+    color: var(--text-primary);
     font-size: 18px;
     font-weight: 700;
     text-align: center;
@@ -57,18 +57,18 @@
 
 .calendar-head {
     padding: 6px 0 10px;
-    color: #667085;
+    color: var(--text-secondary);
     font-size: 12px;
     font-weight: 650;
     text-align: center;
 }
 
 .calendar-head:first-child {
-    color: #dc5364;
+    color: var(--danger);
 }
 
 .calendar-head:nth-child(7) {
-    color: #4774dc;
+    color: var(--accent);
 }
 
 .calendar-cell {
@@ -76,16 +76,16 @@
     min-height: 112px;
     padding: 8px;
     overflow: hidden;
-    border: 1px solid #e8edf4;
+    border: 1px solid var(--brand-soft);
     border-radius: 10px;
-    background: #fff;
+    background: var(--surface);
     cursor: pointer;
     transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
 .calendar-cell:hover {
-    border-color: #b9c8f7;
-    background: #fafbff;
+    border-color: var(--border-subtle);
+    background: var(--surface-subtle);
 }
 
 .calendar-cell:focus-visible {
@@ -94,9 +94,9 @@
 }
 
 .calendar-cell.active {
-    border-color: #5278f5;
-    background: #f2f5ff;
-    box-shadow: inset 0 0 0 1px #5278f5;
+    border-color: var(--accent);
+    background: var(--brand-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .calendar-day-number {
@@ -106,14 +106,14 @@
     place-items: center;
     margin-bottom: 4px;
     border-radius: 50%;
-    color: #344054;
+    color: var(--text-primary);
     font-size: 12px;
     font-weight: 650;
 }
 
 .calendar-cell.active .calendar-day-number {
     color: #fff;
-    background: #5278f5;
+    background: var(--brand);
 }
 
 .dividend-badge {
@@ -121,8 +121,8 @@
     padding: 4px 6px;
     overflow: hidden;
     border-radius: 6px;
-    color: #3858b8;
-    background: #eef2ff;
+    color: var(--accent);
+    background: var(--brand-soft);
     font-size: 10px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -130,14 +130,14 @@
 
 .calendar-side > div:has(> strong) {
     padding: 12px 0;
-    border-bottom: 1px solid #edf0f5;
-    color: #667085;
+    border-bottom: 1px solid var(--surface-subtle);
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 1.8;
 }
 
 .calendar-side > div:has(> strong) strong {
-    color: #263248;
+    color: var(--text-primary);
 }
 
 @media (max-width: 1000px) {
